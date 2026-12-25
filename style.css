@@ -1,46 +1,47 @@
 /* ==========================================================================
-   OpportunityAI — Editorial Slate & Warm Stone Stylesheet
+   OpportunityAI — Modern Minimalist Monochrome Palette (Obsidian & Alabaster)
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
-  --bg-main: #121316;
-  --bg-surface: #181a1f;
-  --bg-card: #20232a;
-  --bg-card-hover: #272b33;
-  --bg-subtle: rgba(236, 234, 228, 0.03);
-  --header-bg: #121316;
-  --banner-bg: #181a1f;
-  --overlay-bg: rgba(12, 13, 16, 0.78);
+  --bg-main: #09090b;
+  --bg-surface: #111114;
+  --bg-card: #18181c;
+  --bg-card-hover: #222228;
+  --bg-subtle: rgba(255, 255, 255, 0.025);
+  --header-bg: #09090b;
+  --banner-bg: #111114;
+  --overlay-bg: rgba(9, 9, 11, 0.78);
 
-  --border-color: rgba(236, 234, 228, 0.10);
-  --border-strong: rgba(236, 234, 228, 0.20);
-  --border-focus: #5a8aa8;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: #a1a1aa;
 
-  --text-strong: #f2efe9;
-  --text-main: #dcd9d0;
-  --text-muted: #9b988f;
-  --text-sub: #737068;
+  --text-strong: #fafafa;
+  --text-main: #d4d4d8;
+  --text-muted: #9a9aa4;
+  --text-sub: #71717a;
 
-  --primary: #3b6987;
-  --primary-hover: #315872;
-  --accent: #6c9ab8;
+  --primary: #f4f4f5;
+  --primary-hover: #e4e4e7;
+  --primary-text: #09090b;
+  --accent: #e4e4e7;
 
-  --signal-high: #3a966e;
-  --signal-high-bg: rgba(58, 150, 110, 0.12);
-  --signal-mid: #c48b3b;
-  --signal-mid-bg: rgba(196, 139, 59, 0.12);
-  --signal-low: #c45c5c;
-  --signal-low-bg: rgba(196, 92, 92, 0.12);
+  --signal-high: #34d399;
+  --signal-high-bg: rgba(52, 211, 153, 0.10);
+  --signal-mid: #e5a93c;
+  --signal-mid-bg: rgba(229, 169, 60, 0.10);
+  --signal-low: #f87171;
+  --signal-low-bg: rgba(248, 113, 113, 0.10);
 
-  --track-bg: rgba(236, 234, 228, 0.08);
+  --track-bg: rgba(255, 255, 255, 0.08);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-full: 9999px;
 
   --shadow-sm: none;
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.42);
 
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,39 +51,40 @@
 }
 
 [data-theme="light"] {
-  --bg-main: #f2efe9;
-  --bg-surface: #faf8f4;
-  --bg-card: #eae6de;
-  --bg-card-hover: #e1dcd2;
-  --bg-subtle: rgba(28, 27, 24, 0.03);
-  --header-bg: #f2efe9;
-  --banner-bg: #faf8f4;
-  --overlay-bg: rgba(28, 27, 24, 0.48);
+  --bg-main: #f6f6f7;
+  --bg-surface: #fbfbfc;
+  --bg-card: #ededf0;
+  --bg-card-hover: #e4e4e8;
+  --bg-subtle: rgba(9, 9, 11, 0.025);
+  --header-bg: #f6f6f7;
+  --banner-bg: #fbfbfc;
+  --overlay-bg: rgba(9, 9, 11, 0.45);
 
-  --border-color: rgba(28, 27, 24, 0.11);
-  --border-strong: rgba(28, 27, 24, 0.22);
-  --border-focus: #2b5470;
+  --border-color: rgba(9, 9, 11, 0.09);
+  --border-strong: rgba(9, 9, 11, 0.18);
+  --border-focus: #18181b;
 
-  --text-strong: #1c1b18;
-  --text-main: #2d2b26;
-  --text-muted: #5f5c54;
-  --text-sub: #827e74;
+  --text-strong: #09090b;
+  --text-main: #27272a;
+  --text-muted: #52525b;
+  --text-sub: #71717a;
 
-  --primary: #2b5470;
-  --primary-hover: #214259;
-  --accent: #2b5470;
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --primary-text: #fafafa;
+  --accent: #18181b;
 
-  --signal-high: #1f7a53;
-  --signal-high-bg: rgba(31, 122, 83, 0.10);
-  --signal-mid: #a66c1c;
-  --signal-mid-bg: rgba(166, 108, 28, 0.10);
-  --signal-low: #b34242;
-  --signal-low-bg: rgba(179, 66, 66, 0.10);
+  --signal-high: #15803d;
+  --signal-high-bg: rgba(21, 128, 61, 0.09);
+  --signal-mid: #b45309;
+  --signal-mid-bg: rgba(180, 83, 9, 0.09);
+  --signal-low: #b91c1c;
+  --signal-low-bg: rgba(185, 28, 28, 0.09);
 
-  --track-bg: rgba(28, 27, 24, 0.09);
+  --track-bg: rgba(9, 9, 11, 0.08);
 
   --shadow-sm: none;
-  --shadow-md: 0 4px 14px rgba(28, 27, 24, 0.10);
+  --shadow-md: 0 6px 20px rgba(9, 9, 11, 0.09);
 }
 
 /* Сброс стилей */
@@ -230,7 +232,7 @@ h1, h2, h3, .brand-name, .score-num {
 
 .lang-btn.active {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-text);
 }
 
 .theme-toggle-btn {
@@ -274,7 +276,7 @@ h1, h2, h3, .brand-name, .score-num {
 
 .btn-primary {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -658,7 +660,7 @@ h1, h2, h3, .brand-name, .score-num {
 
 .pill-btn.active {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-text);
   border-color: var(--primary);
 }
 
@@ -870,7 +872,7 @@ h1, h2, h3, .brand-name, .score-num {
   gap: 6px;
   width: 100%;
   background: var(--primary);
-  color: #ffffff !important;
+  color: var(--primary-text) !important;
   text-decoration: none;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1217,7 +1219,7 @@ h1, h2, h3, .brand-name, .score-num {
   align-items: center;
   gap: 9px;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-text);
   border: 1px solid var(--primary);
   border-radius: var(--radius-full);
   padding: 6px 16px 6px 6px;
@@ -1382,7 +1384,7 @@ h1, h2, h3, .brand-name, .score-num {
 .ai-msg-user {
   align-self: flex-end;
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-text);
 }
 
 .ai-chat-chips {

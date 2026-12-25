@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const normalized = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', normalized);
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', normalized === 'light' ? '#f4f5f7' : '#111317');
+      metaThemeColor.setAttribute('content', normalized === 'light' ? '#f6f6f7' : '#09090b');
     }
     if (themeIconEl) {
       themeIconEl.innerHTML = normalized === 'light' ? MOON_ICON : SUN_ICON;
@@ -287,10 +287,10 @@ document.addEventListener('DOMContentLoaded', () => {
         renderer: canvasRenderer,
         smoothFactor: 2.0,
         style: () => ({
-          color: '#3b6987',
+          color: '#71717a',
           weight: 2,
           dashArray: '5, 5',
-          fillColor: '#3b6987',
+          fillColor: '#71717a',
           fillOpacity: 0.06
         }),
         onEachFeature: (feature, layer) => {
@@ -338,10 +338,10 @@ document.addEventListener('DOMContentLoaded', () => {
       renderer: canvasRenderer,
       smoothFactor: 2.0,
       style: {
-        color: '#3b6987',
+        color: '#52525b',
         weight: 2.5,
         dashArray: '6, 6',
-        fillColor: '#3b6987',
+        fillColor: '#71717a',
         fillOpacity: 0.09
       },
       onEachFeature: (feature, layer) => {
