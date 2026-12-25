@@ -10,13 +10,13 @@
 }(typeof self !== 'undefined' ? self : this, function () {
 
   const GEMINI_KEY_STORAGE = 'opportunity_gemini_key_v1';
-  const GEMINI_MODEL = 'gemini-2.5-flash';
+  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
   const CHAT_I18N = {
     ru: {
       fab_label: 'AI-помощник',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash подключён',
+      subtitle_live: 'Gemini 3.5 Flash Lite подключён',
       subtitle_local: 'Локальный анализ · можно подключить Gemini API',
       key_toggle: 'Ключ Gemini',
       key_placeholder: 'Вставьте Gemini API Key (AIza...)',
@@ -30,14 +30,14 @@
       input_placeholder: 'Задайте вопрос по бизнесу в Алматы...',
       send: 'Отправить',
       thinking: 'Анализирую данные...',
-      key_saved_msg: 'Ключ Gemini API сохранён. Теперь ответы формирует модель Gemini 2.5 Flash.',
+      key_saved_msg: 'Ключ Gemini API сохранён. Теперь ответы формирует модель Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Ключ удалён. Включён локальный аналитический режим.',
       api_error_prefix: 'Ошибка Gemini API: '
     },
     kk: {
       fab_label: 'AI-көмекші',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash қосылған',
+      subtitle_live: 'Gemini 3.5 Flash Lite қосылған',
       subtitle_local: 'Жергілікті талдау · Gemini API қосуға болады',
       key_toggle: 'Gemini кілті',
       key_placeholder: 'Gemini API кілтін енгізіңіз (AIza...)',
@@ -51,14 +51,14 @@
       input_placeholder: 'Алматыдағы бизнес бойынша сұрақ қойыңыз...',
       send: 'Жіберу',
       thinking: 'Деректерді талдаудамын...',
-      key_saved_msg: 'Gemini API кілті сақталды. Енді жауаптарды Gemini 2.5 Flash береді.',
+      key_saved_msg: 'Gemini API кілті сақталды. Енді жауаптарды Gemini 3.5 Flash Lite береді.',
       key_removed_msg: 'Кілт өшірілді. Жергілікті талдау режимі қосылды.',
       api_error_prefix: 'Gemini API қатесі: '
     },
     en: {
       fab_label: 'AI Assistant',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash connected',
+      subtitle_live: 'Gemini 3.5 Flash Lite connected',
       subtitle_local: 'Local analytics · add Gemini API key for full AI',
       key_toggle: 'Gemini Key',
       key_placeholder: 'Paste Gemini API Key (AIza...)',
@@ -72,7 +72,7 @@
       input_placeholder: 'Ask about business in Almaty...',
       send: 'Send',
       thinking: 'Analyzing market data...',
-      key_saved_msg: 'Gemini API key saved. Responses are now powered by Gemini 2.5 Flash.',
+      key_saved_msg: 'Gemini API key saved. Responses are now powered by Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Key cleared. Switched to local market analytics mode.',
       api_error_prefix: 'Gemini API error: '
     }

@@ -6,7 +6,7 @@
  * POST /api/gemini -> proxies chat request to Google Gemini API
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {

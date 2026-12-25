@@ -2620,7 +2620,7 @@ h1, h2, h3, .brand-name, .score-num {
                 <span class="estimate-tag">[estimate]</span>
               </li>
               <li>
-                <strong data-i18n="econ_2_label">Себестоимость 1 AI-запроса (Gemini 2.5 Flash):</strong>
+                <strong data-i18n="econ_2_label">Себестоимость 1 AI-запроса (Gemini 3.5 Flash Lite):</strong>
                 <span data-i18n="econ_2_val">~$0.0004 – $0.001 за диалог</span>
                 <span class="estimate-tag">[estimate]</span>
               </li>
@@ -71427,7 +71427,7 @@ h1, h2, h3, .brand-name, .score-num {
       econ_sub: 'Оценка себестоимости расчёта и гипотеза монетизации для масштабирования продукта:',
       econ_1_label: 'Себестоимость 1 оценки (скоринг + карта):',
       econ_1_val: '~$0.0001 (статический CDN + локальный расчёт в браузере)',
-      econ_2_label: 'Себестоимость 1 AI-запроса (Gemini 2.5 Flash):',
+      econ_2_label: 'Себестоимость 1 AI-запроса (Gemini 3.5 Flash Lite):',
       econ_2_val: '~$0.0004 – $0.001 за диалог',
       econ_3_label: 'Целевой сегмент:',
       econ_3_val: 'Начинающие предприниматели МСБ в Алматы и брокеры коммерческой недвижимости',
@@ -71616,7 +71616,7 @@ h1, h2, h3, .brand-name, .score-num {
       econ_sub: 'Бір есептеудің өзіндік құны мен өнімді монетизациялау гипотезасы:',
       econ_1_label: '1 бағалаудың құны (скоринг + карта):',
       econ_1_val: '~$0.0001 (статикалық CDN + браузердегі есептеу)',
-      econ_2_label: '1 AI-сұраудың құны (Gemini 2.5 Flash):',
+      econ_2_label: '1 AI-сұраудың құны (Gemini 3.5 Flash Lite):',
       econ_2_val: '~$0.0004 – $0.001 бір диалогқа',
       econ_3_label: 'Мақсатты сегмент:',
       econ_3_val: 'Алматыдағы жаңа ШОБ кәсіпкерлері мен коммерциялық жылжымайтын мүлік брокерлері',
@@ -71805,7 +71805,7 @@ h1, h2, h3, .brand-name, .score-num {
       econ_sub: 'Estimated per-query cost structure and monetization hypothesis:',
       econ_1_label: 'Cost per location evaluation (map + scoring):',
       econ_1_val: '~$0.0001 (static CDN + client-side computation)',
-      econ_2_label: 'Cost per AI chat turn (Gemini 2.5 Flash):',
+      econ_2_label: 'Cost per AI chat turn (Gemini 3.5 Flash Lite):',
       econ_2_val: '~$0.0004 – $0.001 per conversation',
       econ_3_label: 'Target segment:',
       econ_3_val: 'First-time SMB founders in Almaty and commercial real-estate brokers',
@@ -72131,13 +72131,13 @@ h1, h2, h3, .brand-name, .score-num {
 }(typeof self !== 'undefined' ? self : this, function () {
 
   const GEMINI_KEY_STORAGE = 'opportunity_gemini_key_v1';
-  const GEMINI_MODEL = 'gemini-2.5-flash';
+  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
   const CHAT_I18N = {
     ru: {
       fab_label: 'AI-помощник',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash подключён',
+      subtitle_live: 'Gemini 3.5 Flash Lite подключён',
       subtitle_local: 'Локальный анализ · можно подключить Gemini API',
       key_toggle: 'Ключ Gemini',
       key_placeholder: 'Вставьте Gemini API Key (AIza...)',
@@ -72151,14 +72151,14 @@ h1, h2, h3, .brand-name, .score-num {
       input_placeholder: 'Задайте вопрос по бизнесу в Алматы...',
       send: 'Отправить',
       thinking: 'Анализирую данные...',
-      key_saved_msg: 'Ключ Gemini API сохранён. Теперь ответы формирует модель Gemini 2.5 Flash.',
+      key_saved_msg: 'Ключ Gemini API сохранён. Теперь ответы формирует модель Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Ключ удалён. Включён локальный аналитический режим.',
       api_error_prefix: 'Ошибка Gemini API: '
     },
     kk: {
       fab_label: 'AI-көмекші',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash қосылған',
+      subtitle_live: 'Gemini 3.5 Flash Lite қосылған',
       subtitle_local: 'Жергілікті талдау · Gemini API қосуға болады',
       key_toggle: 'Gemini кілті',
       key_placeholder: 'Gemini API кілтін енгізіңіз (AIza...)',
@@ -72172,14 +72172,14 @@ h1, h2, h3, .brand-name, .score-num {
       input_placeholder: 'Алматыдағы бизнес бойынша сұрақ қойыңыз...',
       send: 'Жіберу',
       thinking: 'Деректерді талдаудамын...',
-      key_saved_msg: 'Gemini API кілті сақталды. Енді жауаптарды Gemini 2.5 Flash береді.',
+      key_saved_msg: 'Gemini API кілті сақталды. Енді жауаптарды Gemini 3.5 Flash Lite береді.',
       key_removed_msg: 'Кілт өшірілді. Жергілікті талдау режимі қосылды.',
       api_error_prefix: 'Gemini API қатесі: '
     },
     en: {
       fab_label: 'AI Assistant',
       title: 'OpportunityAI · Gemini',
-      subtitle_live: 'Gemini 2.5 Flash connected',
+      subtitle_live: 'Gemini 3.5 Flash Lite connected',
       subtitle_local: 'Local analytics · add Gemini API key for full AI',
       key_toggle: 'Gemini Key',
       key_placeholder: 'Paste Gemini API Key (AIza...)',
@@ -72193,7 +72193,7 @@ h1, h2, h3, .brand-name, .score-num {
       input_placeholder: 'Ask about business in Almaty...',
       send: 'Send',
       thinking: 'Analyzing market data...',
-      key_saved_msg: 'Gemini API key saved. Responses are now powered by Gemini 2.5 Flash.',
+      key_saved_msg: 'Gemini API key saved. Responses are now powered by Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Key cleared. Switched to local market analytics mode.',
       api_error_prefix: 'Gemini API error: '
     }

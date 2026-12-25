@@ -27,7 +27,7 @@ OpportunityAI is a zero-signup, client-side geospatial analytics platform:
 - **60-Second Demo Presets:** Instant one-click scenarios (`Try in 60 seconds`) on the landing screen so visitors can test location scoring without registration.
 - **Deterministic Niche Scoring (`0–100`):** Transparent Weighted Sum Model combining population demand, market headroom, average district salary, and founder budget/experience risk, plus localized **Pros, Cons, and Actionable Recommendations**.
 - **Trilingual UI & Theme Support:** Full **RU / KZ / EN** localization and monotonic **Dark / Light** themes.
-- **Context-Aware AI Assistant:** Floating chatbot powered by **Google Gemini 2.5 Flash** (with a built-in local analytics fallback when no API key is provided).
+- **Context-Aware AI Assistant:** Floating chatbot powered by **Google Gemini 3.5 Flash Lite** (with a built-in local analytics fallback when no API key is provided).
 - **Growth & Feedback Loops:** One-click `Share Result` (with `?utm_source=share` tracking) and a 3-question `Leave Feedback` modal with local persistence and JSON export.
 
 ---
@@ -39,7 +39,7 @@ OpportunityAI is a zero-signup, client-side geospatial analytics platform:
   - District boundaries: OpenStreetMap Relations (`3072216`, `3072807`, `3072808`, `3390291`, `3072130`, `3072217`, `5460063`, `3072001`).
   - Demographics & salaries: Bureau of National Statistics of Kazakhstan (`stat.gov.kz`, 2024–2025).
   - Business POIs: Google Places Platform (`4,232` verified `gmaps_*` records in `geo_data.js`) + live Overpass/Places hooks (`api_provider.js`).
-- **AI Layer:** Google Gemini API (`gemini-2.5-flash` via `ai_chat.js`) with user-provided browser-local key or deterministic local fallback.
+- **AI Layer:** Google Gemini API (`gemini-3.5-flash-lite` via `worker.js` / `ai_chat.js`) with server-side Cloudflare secret or deterministic local fallback.
 - **Testing & Deployment:** Automated audit suite (`tests/test_audit.js`), GitHub Actions (`.github/workflows/deploy.yml`) for GitHub Pages, and Cloudflare Pages compatibility.
 
 ---
@@ -56,7 +56,7 @@ OpportunityAI is a zero-signup, client-side geospatial analytics platform:
 
 ## 5. Unit Economics & Monetization Hypothesis
 - **Cost per Location Evaluation (Map + Scoring):** `~$0.0001` `[estimate]` (static CDN hosting + client-side calculation).
-- **Cost per AI Chat Turn (`gemini-2.5-flash`):** `~$0.0004 – $0.001` `[estimate]` per conversation.
+- **Cost per AI Chat Turn (`gemini-3.5-flash-lite`):** `~$0.0004 – $0.001` `[estimate]` per conversation.
 - **Monetization Model (Freemium + B2B):**
   - **Free (`$0/mo`):** Interactive map, 8-district comparison, and basic niche scoring.
   - **Pro (`$5–10/mo` `[estimate]`):** PDF/CSV location briefs, unlimited AI advisor queries, and saved project comparisons.
