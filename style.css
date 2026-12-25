@@ -458,6 +458,56 @@ h1, h2, h3, .brand-name, .score-num {
   color: var(--text-sub);
 }
 
+.oppy-hero-strip {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-main);
+  transition: var(--transition);
+}
+
+.oppy-hero-strip:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+.oppy-hero-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: #f2efe9;
+  flex-shrink: 0;
+}
+
+.oppy-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oppy-hero-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.oppy-hero-cta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
 .text-emerald { color: var(--signal-high) !important; }
 .text-amber { color: var(--signal-mid) !important; }
 .text-rose { color: var(--signal-low) !important; }
@@ -1165,18 +1215,43 @@ h1, h2, h3, .brand-name, .score-num {
   z-index: 1500;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   background: var(--primary);
   color: #ffffff;
   border: 1px solid var(--primary);
   border-radius: var(--radius-full);
-  padding: 10px 16px;
+  padding: 6px 16px 6px 6px;
   font-family: inherit;
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
   box-shadow: var(--shadow-md);
   transition: var(--transition);
+}
+
+.oppy-fab-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f2efe9;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.ai-chat-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oppy-header-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f2efe9;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
 }
 
 .ai-chat-fab:hover {

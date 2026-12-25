@@ -14,8 +14,8 @@
 
   const CHAT_I18N = {
     ru: {
-      fab_label: 'AI-помощник',
-      title: 'OpportunityAI · Gemini',
+      fab_label: 'Спросить Оппи',
+      title: 'Оппи (Oppy) · Gemini',
       subtitle_live: 'Gemini 3.5 Flash Lite подключён',
       subtitle_local: 'Локальный анализ · можно подключить Gemini API',
       key_toggle: 'Ключ Gemini',
@@ -23,7 +23,7 @@
       key_save: 'Сохранить',
       key_clear: 'Удалить',
       key_hint: 'Ключ хранится только в вашем браузере. Бесплатный ключ можно получить в Google AI Studio.',
-      welcome: 'Здравствуйте! Я помогаю анализировать рынок Алматы на базе 4 232 компаний и статистики 8 районов. Спросите о выбранном районе, плюсах/рисках или где лучше открыть бизнес.',
+      welcome: 'Привет! Я Оппи (Oppy), маскот-аналитик OpportunityAI. Помогаю оценивать рынок Алматы по 4 232 компаниям и статистике 8 районов. Спросите о выбранном районе, рисках или где лучше открыть бизнес.',
       chip1: 'Разбери текущий выбор',
       chip2: 'Где лучше открыть эту нишу?',
       chip3: 'Сравни Медеуский и Бостандыкский',
@@ -35,8 +35,8 @@
       api_error_prefix: 'Ошибка Gemini API: '
     },
     kk: {
-      fab_label: 'AI-көмекші',
-      title: 'OpportunityAI · Gemini',
+      fab_label: 'Оппиден сұрау',
+      title: 'Оппи (Oppy) · Gemini',
       subtitle_live: 'Gemini 3.5 Flash Lite қосылған',
       subtitle_local: 'Жергілікті талдау · Gemini API қосуға болады',
       key_toggle: 'Gemini кілті',
@@ -44,7 +44,7 @@
       key_save: 'Сақтау',
       key_clear: 'Өшіру',
       key_hint: 'Кілт тек браузеріңізде сақталады. Тегін кілтті Google AI Studio-дан алуға болады.',
-      welcome: 'Сәлеметсіз бе! Мен 4 232 компания мен 8 аудан статистикасы негізінде Алматы нарығын талдауға көмектесемін. Таңдалған аудан, тәуекелдер немесе қай жерде бизнес ашу тиімді екені туралы сұраңыз.',
+      welcome: 'Сәлем! Мен Оппи (Oppy), OpportunityAI талдаушы маскотымын. 4 232 компания мен 8 аудан статистикасы негізінде Алматы нарығын бағалауға көмектесемін. Таңдалған аудан немесе бизнес ашуға тиімді орын туралы сұраңыз.',
       chip1: 'Таңдалған нұсқаны талда',
       chip2: 'Бұл саланы қайда ашқан дұрыс?',
       chip3: 'Медеу мен Бостандықты салыстыр',
@@ -56,8 +56,8 @@
       api_error_prefix: 'Gemini API қатесі: '
     },
     en: {
-      fab_label: 'AI Assistant',
-      title: 'OpportunityAI · Gemini',
+      fab_label: 'Ask Oppy',
+      title: 'Oppy · Gemini',
       subtitle_live: 'Gemini 3.5 Flash Lite connected',
       subtitle_local: 'Local analytics · add Gemini API key for full AI',
       key_toggle: 'Gemini Key',
@@ -65,7 +65,7 @@
       key_save: 'Save',
       key_clear: 'Clear',
       key_hint: 'Stored locally in your browser only. Get a free key at Google AI Studio.',
-      welcome: 'Hi! I help analyze Almaty business opportunities using 4,232 verified companies and 8-district official stats. Ask about your current selection, pros/risks, or best districts.',
+      welcome: 'Hi! I am Oppy, the OpportunityAI market analyst mascot. I analyze Almaty business opportunities using 4,232 verified companies and 8-district official stats. Ask me about your selection, risks, or best districts.',
       chip1: 'Analyze current selection',
       chip2: 'Best district for this niche?',
       chip3: 'Compare Medeu vs Bostandyk',
@@ -99,7 +99,7 @@
       .map(r => `- ${r.name}: score ${r.score}/100, competitors=${r.competitors}, density=${r.density}/km², avgSalary=${r.salary} KZT, rent=${r.rentMin}-${r.rentMax} KZT/m²`)
       .join('\n');
 
-    return `You are OpportunityAI Assistant, a concise, practical business location advisor for Almaty, Kazakhstan.
+    return `You are Oppy (Оппи), the friendly, concise, practical AI business analyst mascot of OpportunityAI for Almaty, Kazakhstan.
 Always respond in ${langName}.
 Base every answer strictly on the real verified metrics provided below (do not invent fake statistics or companies):
 

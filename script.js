@@ -891,6 +891,14 @@ document.addEventListener('DOMContentLoaded', () => {
     chatController = AIChat.initChatWidget(getAIContext);
   }
 
+  const btnHeroOppy = document.getElementById('btn-hero-oppy');
+  if (btnHeroOppy) {
+    btnHeroOppy.addEventListener('click', () => {
+      const fab = document.getElementById('ai-chat-fab');
+      if (fab) fab.click();
+    });
+  }
+
   // ==========================================================================
   // 9. Сценарий «Попробовать за 60 секунд» (Try Demo Presets)
   // ==========================================================================

@@ -8,6 +8,7 @@
   <meta name="description"
     content="Интерактивная карта 8 районов Алматы, 4 232 организаций и оценка потенциала локации для бизнеса на данных БНС РК и Google Places.">
   <meta name="theme-color" content="#111317" id="meta-theme-color">
+  <link rel="icon" type="image/jpeg" href="assets/oppy.jpg">
 
   <!-- Open Graph / Telegram / WhatsApp preview -->
   <meta property="og:type" content="website">
@@ -132,6 +133,14 @@
               <span class="stat-meta" data-i18n="stat_cats_meta">категорий для анализа</span>
             </div>
           </div>
+
+          <button type="button" id="btn-hero-oppy" class="oppy-hero-strip">
+            <img src="assets/oppy.jpg" alt="Оппи (Oppy)" class="oppy-hero-avatar">
+            <span class="oppy-hero-text">
+              <span class="oppy-hero-name" data-i18n="oppy_hero_name">Оппи (Oppy), ваш ИИ-аналитик</span>
+              <span class="oppy-hero-cta" data-i18n="oppy_hero_cta">Спросите, какой район Алматы лучше подойдёт для вашей идеи</span>
+            </span>
+          </button>
         </div>
       </div>
     </section>
@@ -826,19 +835,20 @@
     </div>
   </main>
 
-  <!-- Плавающий чат-бот Gemini AI -->
-  <button type="button" id="ai-chat-fab" class="ai-chat-fab" aria-label="Открыть AI-помощника">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-    </svg>
-    <span id="ai-chat-fab-label">AI-помощник</span>
+  <!-- Плавающий чат-бот Оппи (Oppy · Gemini AI) -->
+  <button type="button" id="ai-chat-fab" class="ai-chat-fab" aria-label="Спросить Оппи">
+    <img src="assets/oppy.jpg" alt="Oppy" class="oppy-fab-avatar">
+    <span id="ai-chat-fab-label">Спросить Оппи</span>
   </button>
 
-  <div id="ai-chat-drawer" class="ai-chat-drawer" role="dialog" aria-label="Gemini AI помощник">
+  <div id="ai-chat-drawer" class="ai-chat-drawer" role="dialog" aria-label="Оппи (Oppy) Gemini AI">
     <div class="ai-chat-header">
-      <div>
-        <div class="ai-chat-title" id="ai-chat-title">OpportunityAI · Gemini</div>
-        <div class="ai-chat-status" id="ai-chat-status">Локальный анализ</div>
+      <div class="ai-chat-brand">
+        <img src="assets/oppy.jpg" alt="Oppy" class="oppy-header-avatar">
+        <div>
+          <div class="ai-chat-title" id="ai-chat-title">Оппи (Oppy) · Gemini</div>
+          <div class="ai-chat-status" id="ai-chat-status">Локальный анализ</div>
+        </div>
       </div>
       <div class="ai-chat-header-actions">
         <button type="button" id="ai-key-toggle" class="ai-key-toggle-btn">Ключ Gemini</button>
