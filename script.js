@@ -1,46 +1,125 @@
 /**
- * OpportunityAI — Главный скрипт пользовательского интерфейса и взаимодействия
- * 
- * Интегрирует:
- * - OpportunityGeoData (динамическая загрузка границ из OSM Overpass API, статистика БНС РК)
- * - OpportunityAnalytics (Point-in-Polygon, Haversine, дедупликация, математический скоринг)
- * - OpportunityAPI (OpenStreetMap Overpass API, Google Places API)
- * 
- * ПРИНЦИП: никаких статических выдуманных организаций. Все POI загружаются из внешних API.
+ * OpportunityAI — Главный скрипт интерфейса, локализации, карты, скоринга и AI-чата
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   const GeoData = window.OpportunityGeoData;
   const Analytics = window.OpportunityAnalytics;
-  const ApiProvider = window.OpportunityAPI;
+  const I18n = window.OpportunityI18n;
+  const AIChat = window.OpportunityAIChat;
 
-  if (!GeoData || !Analytics) {
+  if (!GeoData || !Analytics || !I18n) {
     console.error('OpportunityAI: Критические аналитические модули не загружены.');
     return;
   }
 
   // ==========================================================================
-  // 1. Инициализация интерактивной карты
+  // 0. Тема (Dark / Light) и Язык (RU / KK / EN)
+  // ==========================================================================
+  const THEME_STORAGE_KEY = 'opportunity_theme_v1';
+  const LANG_STORAGE_KEY = 'opportunity_lang_v1';
+
+  let currentLang = 'ru';
+  try {
+    const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+    if (savedLang === 'ru' || savedLang === 'kk' || savedLang === 'en') {
+      currentLang = savedLang;
+    }
+  } catch (e) {}
+
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  const themeIconEl = document.getElementById('theme-icon');
+  const themeLabelEl = document.getElementById('theme-label');
+  const metaThemeColor = document.getElementById('meta-theme-color');
+
+  const SUN_ICON = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  `;
+
+  const MOON_ICON = `
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  `;
+
+  function t(key) {
+    const dict = I18n.UI_STRINGS[currentLang] || I18n.UI_STRINGS.ru;
+    return dict[key] !== undefined ? dict[key] : (I18n.UI_STRINGS.ru[key] || key);
+  }
+
+  function applyTheme(theme) {
+    const normalized = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', normalized);
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', normalized === 'light' ? '#f4f5f7' : '#111317');
+    }
+    if (themeIconEl) {
+      themeIconEl.innerHTML = normalized === 'light' ? MOON_ICON : SUN_ICON;
+    }
+    if (themeLabelEl) {
+      themeLabelEl.textContent = normalized === 'light' ? t('theme_to_dark') : t('theme_to_light');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+    } catch (e) {}
+  }
+
+  let initialTheme = 'dark';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      initialTheme = savedTheme;
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      initialTheme = 'light';
+    }
+  } catch (e) {}
+  applyTheme(initialTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    });
+  }
+
+  // Подсветка активной вкладки
+  const navLinks = document.querySelectorAll('.main-nav .nav-link');
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  });
+
+  // ==========================================================================
+  // 1. Инициализация карты
   // ==========================================================================
   const mapElement = document.getElementById('map');
   if (!mapElement) return;
 
-  // Центр Алматы по умолчанию: Весь город
   const initialDistrictKey = 'all';
   const map = L.map('map', {
     zoomControl: true,
     scrollWheelZoom: true
   }).setView([43.2500, 76.9185], 11);
 
-  // Слой тайлов Google Maps (Roadmap) с реальным API ключом
   const googleMapsTileLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
     subdomains: ['0', '1', '2', '3'],
     maxZoom: 20,
     minZoom: 2,
-    attribution: 'Картографическая основа &copy; <a href="https://www.google.com/maps" target="_blank" rel="noopener">Google Maps Platform</a>'
+    attribution: '&copy; Google Maps'
   });
 
-  // Резервный слой (CartoDB / OpenStreetMap)
   const fallbackTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
     subdomains: 'abcd',
     maxZoom: 19,
@@ -55,75 +134,166 @@ document.addEventListener('DOMContentLoaded', () => {
 
   googleMapsTileLayer.addTo(map);
 
-  // Слой границ районов (GeoJSON) и слой маркеров
   let districtGeoJsonLayer = null;
   const markersLayerGroup = L.layerGroup().addTo(map);
 
-  // Текущее состояние приложения
   let currentDistrictKey = initialDistrictKey;
   let currentCategory = 'all';
-  // Инициализация подтвержденными организациями из Google Places API
   let activePlaces = [...GeoData.VERIFIED_ORGANIZATIONS];
+  let chatController = null;
 
   // ==========================================================================
-  // 2. Статус источников геоданных
+  // 2. Статус, перевод статических и динамических элементов
   // ==========================================================================
-
   const liveDataLabel = document.getElementById('live-data-label');
-  const dataStatusBadge = document.getElementById('data-status-badge');
+  const btnClear = document.getElementById('btn-clear-places');
+  const LOCAL_STORAGE_CUSTOM_KEY = 'opportunity_user_places_v1';
 
-  function initDataStatus() {
-    if (liveDataLabel) {
-      liveDataLabel.innerHTML = `Картографический слой: <strong>Google Maps Platform</strong> · Реальных объектов POI: <strong>${activePlaces.length} (Google Places API)</strong>`;
-    }
-    if (dataStatusBadge) {
-      dataStatusBadge.textContent = 'Google Places Active';
-      dataStatusBadge.className = 'status-live';
-    }
+  function hasCustomPlaces() {
+    return activePlaces.some(p => p.source_id === 'user_custom');
+  }
 
-    const auditNote = document.getElementById('audit-system-note');
-    if (auditNote) {
-      auditNote.innerHTML = '<strong>Статус верификации:</strong> Все 8 полигонов районов синхронизированы с официальными данными OpenStreetMap WGS84. ' +
-        `Все ${activePlaces.length} объектов загружены через Google Places API с прямой привязкой к карточкам Google Maps.`;
+  function updateToolbarStatus(visibleCount) {
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
+    if (liveDataLabel && typeof visibleCount === 'number') {
+      liveDataLabel.innerHTML = `${t('shown_objects')} <strong>${visibleCount.toLocaleString(locale)}</strong>`;
     }
-
+    if (btnClear) {
+      btnClear.style.display = hasCustomPlaces() ? 'inline-flex' : 'none';
+    }
     const distCount = document.getElementById('stat-districts-count');
     if (distCount) distCount.textContent = '8';
 
     const verifiedCount = document.getElementById('stat-verified-count');
-    if (verifiedCount) verifiedCount.textContent = activePlaces.length;
+    if (verifiedCount) verifiedCount.textContent = activePlaces.length.toLocaleString(locale);
+  }
+
+  function translateDynamicControls() {
+    document.documentElement.lang = currentLang;
+    document.title = t('page_title');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      if (typeof val === 'string') {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const key = el.getAttribute('data-i18n-ph');
+      const val = t(key);
+      if (typeof val === 'string') {
+        el.setAttribute('placeholder', val);
+      }
+    });
+
+    // Кнопка темы
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    if (themeLabelEl) {
+      themeLabelEl.textContent = currentTheme === 'light' ? t('theme_to_dark') : t('theme_to_light');
+    }
+
+    // Заголовки районов в таблице сравнения
+    document.querySelectorAll('[data-dist-short]').forEach(el => {
+      const id = el.getAttribute('data-dist-short');
+      el.textContent = I18n.getDistrictName(id, currentLang, true);
+    });
+
+    // Категории в таблице весов
+    document.querySelectorAll('[data-cat-label]').forEach(el => {
+      const cat = el.getAttribute('data-cat-label');
+      el.textContent = I18n.getCategoryName(cat, currentLang);
+    });
+
+    // Опции районов в селектах
+    ['district-select', 'calc-district'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      Array.from(sel.options).forEach(opt => {
+        if (opt.value === 'all') {
+          opt.textContent = t('all_almaty');
+        } else {
+          opt.textContent = I18n.getDistrictName(opt.value, currentLang);
+        }
+      });
+    });
+
+    // Опции категорий в селектах
+    ['calc-category', 'new-place-category'].forEach(selId => {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      Array.from(sel.options).forEach(opt => {
+        opt.textContent = I18n.getCategoryName(opt.value, currentLang);
+      });
+    });
+
+    // Кнопки фильтров категорий
+    document.querySelectorAll('#category-filters .pill-btn').forEach(btn => {
+      const cat = btn.getAttribute('data-category');
+      btn.textContent = I18n.getCategoryName(cat, currentLang);
+    });
+
+    // Подсветка активной кнопки языка
+    document.querySelectorAll('#lang-switcher .lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+    });
+  }
+
+  function applyLanguage(lang) {
+    currentLang = (lang === 'kk' || lang === 'en') ? lang : 'ru';
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+    } catch (e) {}
+
+    translateDynamicControls();
+    renderDistrictBoundaries(currentDistrictKey);
+    renderMarkers();
+    runScoringCalculation();
+    if (chatController && typeof chatController.updateLanguage === 'function') {
+      chatController.updateLanguage();
+    }
+  }
+
+  const langSwitcher = document.getElementById('lang-switcher');
+  if (langSwitcher) {
+    langSwitcher.addEventListener('click', (e) => {
+      const btn = e.target.closest('.lang-btn');
+      if (!btn) return;
+      applyLanguage(btn.getAttribute('data-lang'));
+    });
   }
 
   // ==========================================================================
-  // 3. Отрисовка официальных границ районов (GeoJSON RFC 7946)
+  // 3. Границы районов (GeoJSON)
   // ==========================================================================
-
   function renderDistrictBoundaries(districtKey) {
     if (districtGeoJsonLayer) {
       map.removeLayer(districtGeoJsonLayer);
     }
 
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
+
     if (districtKey === 'all') {
       const allFeatures = Object.values(GeoData.DISTRICTS).map(d => d.geojson).filter(Boolean);
       districtGeoJsonLayer = L.geoJSON(allFeatures, {
         style: () => ({
-          color: '#6366f1',
-          weight: 2.5,
+          color: '#3d6fd6',
+          weight: 2,
           dashArray: '5, 5',
-          fillColor: '#4f46e5',
-          fillOpacity: 0.08
+          fillColor: '#3d6fd6',
+          fillOpacity: 0.06
         }),
         onEachFeature: (feature, layer) => {
           const d = GeoData.DISTRICTS[feature.properties.id];
           if (d) {
             const count = getDistrictPlaces(d.id, 'all').length;
+            const dName = I18n.getDistrictName(d.id, currentLang);
             layer.bindTooltip(`
               <div style="font-family: inherit; font-size: 12px; padding: 2px;">
-                <strong>${d.name} (${d.name_kz})</strong><br/>
-                <span>Население: ${d.official_stats.population.toLocaleString('ru-RU')} чел.</span><br/>
-                <span>Плотность: ${d.official_stats.population_density_per_km2} чел/км²</span><br/>
-                <span style="color: #10b981;">Подтвержденных объектов: ${count}</span><br/>
-                <span style="color: #94a3b8; font-size: 10px;">(кликните для выбора района)</span>
+                <strong>${dName}</strong><br/>
+                <span>${t('tooltip_pop')}: ${d.official_stats.population.toLocaleString(locale)}</span><br/>
+                <span>${t('tooltip_companies')}: ${count}</span>
               </div>
             `, { sticky: true, opacity: 0.95 });
 
@@ -151,36 +321,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const district = GeoData.DISTRICTS[districtKey];
-    if (!district) return;
+    if (!district || !district.geojson) return;
 
-    // Если границы ещё не загружены из OSM
-    if (!district.geojson) {
-      updateDistrictBanner(district, false);
-      return;
-    }
+    const dName = I18n.getDistrictName(districtKey, currentLang);
 
     districtGeoJsonLayer = L.geoJSON(district.geojson, {
       style: {
-        color: '#6366f1',
-        weight: 3,
-        dashArray: '6, 8',
-        fillColor: '#4f46e5',
-        fillOpacity: 0.12
+        color: '#3d6fd6',
+        weight: 2.5,
+        dashArray: '6, 6',
+        fillColor: '#3d6fd6',
+        fillOpacity: 0.09
       },
       onEachFeature: (feature, layer) => {
         layer.bindTooltip(`
           <div style="font-family: inherit; font-size: 12px; padding: 2px;">
-            <strong>${district.name} (${district.name_kz})</strong><br/>
-            <span>Население: ${district.official_stats.population.toLocaleString('ru-RU')} чел.</span><br/>
-            <span>Плотность: ${district.official_stats.population_density_per_km2} чел/км²</span><br/>
-            <span style="color: #10b981;">OSM Relation: ${district.osm_relation_id}</span><br/>
-            <span style="color: #10b981;">Источник: ${district.official_stats.source}</span>
+            <strong>${dName}</strong><br/>
+            <span>${t('tooltip_pop')}: ${district.official_stats.population.toLocaleString(locale)}</span><br/>
+            <span>${t('tooltip_density')}: ${district.official_stats.population_density_per_km2.toLocaleString(locale)} /km²</span>
           </div>
         `, { sticky: true, opacity: 0.95 });
       }
     }).addTo(map);
 
-    // Подгоняем карту под границы полигона
     try {
       const bounds = districtGeoJsonLayer.getBounds();
       if (bounds.isValid()) {
@@ -190,8 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
       map.setView(district.center, district.zoom);
     }
 
-    // Обновление баннера над картой
-    updateDistrictBanner(district, true);
+    updateDistrictBanner(district);
   }
 
   function updateCityWideBanner() {
@@ -200,91 +362,78 @@ document.addEventListener('DOMContentLoaded', () => {
     const bannerDesc = document.getElementById('banner-desc');
     if (!bannerBadge || !bannerTitle || !bannerDesc) return;
 
-    if (bannerBadge) bannerBadge.textContent = 'Официальные границы OSM (Все 8 районов)';
-    bannerTitle.textContent = `г. Алматы (Все 8 административных районов)`;
-    bannerDesc.textContent = `Население: 2 280 000 чел. Объектов на карте: ${activePlaces.length} (Google Places API). Нажмите на любой район на карте или выберите в списке.`;
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
+    bannerBadge.textContent = t('banner_all_badge');
+    bannerTitle.textContent = t('banner_all_title');
+    bannerDesc.textContent = t('banner_all_desc')(activePlaces.length.toLocaleString(locale));
   }
 
-  function updateDistrictBanner(district, boundariesLoaded) {
+  function updateDistrictBanner(district) {
     const bannerBadge = document.getElementById('banner-badge');
     const bannerTitle = document.getElementById('banner-title');
     const bannerDesc = document.getElementById('banner-desc');
     if (!bannerBadge || !bannerTitle || !bannerDesc) return;
 
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
     const stats = district.official_stats;
-    bannerTitle.textContent = `${district.name} (OSM Relation: ${district.osm_relation_id})`;
-    
-    const boundaryStatus = boundariesLoaded 
-      ? '✅ Реальные границы OSM' 
-      : '⏳ Границы загружаются из OSM...';
-    
-    bannerDesc.textContent = `${boundaryStatus} · Население: ${stats.population.toLocaleString('ru-RU')} чел. Урб. площадь: ${stats.urban_area_km2} км². Плотность: ${stats.population_density_per_km2} чел/км². Средняя зарплата: ${stats.avg_monthly_salary_kzt.toLocaleString('ru-RU')} ₸.`;
+    bannerBadge.textContent = district.name_kz || '';
+    bannerTitle.textContent = I18n.getDistrictName(district.id, currentLang);
+    bannerDesc.textContent = t('banner_dist_desc')(
+      stats.population.toLocaleString(locale),
+      stats.population_density_per_km2.toLocaleString(locale),
+      stats.avg_monthly_salary_kzt.toLocaleString(locale)
+    );
   }
 
   // ==========================================================================
-  // 4. Фильтрация и отображение организаций (только из API)
+  // 4. Фильтрация и маркеры
   // ==========================================================================
-
   function getDistrictPlaces(districtKey, category = 'all') {
     if (districtKey === 'all') {
-      return activePlaces.filter(place => {
-        if (category !== 'all' && place.category !== category) return false;
-        return true;
-      });
+      return activePlaces.filter(place => category === 'all' || place.category === category);
     }
 
     const district = GeoData.DISTRICTS[districtKey];
     if (!district || !district.geojson) return [];
 
     return activePlaces.filter(place => {
-      // 1. Проверка вхождения в границы района через алгоритм Point-in-Polygon (Polygon и MultiPolygon)
       const inside = Analytics.pointInPolygon(place.latitude, place.longitude, district.geojson.geometry);
       if (!inside) return false;
-
-      // 2. Фильтрация по категории
-      if (category !== 'all' && place.category !== category) {
-        return false;
-      }
-
+      if (category !== 'all' && place.category !== category) return false;
       return true;
     });
   }
 
   function createMarkerIcon(category) {
     const colors = {
-      food: '#f59e0b',
-      education: '#6366f1',
-      tech: '#06b6d4',
-      retail: '#ec4899',
-      health: '#10b981',
-      services: '#8b5cf6',
-      repair: '#f97316',
-      tourism: '#14b8a6',
-      finance: '#3b82f6'
+      food: '#c98528',
+      education: '#4e73c8',
+      tech: '#3c8ea6',
+      retail: '#b35b83',
+      health: '#299667',
+      services: '#7762b8',
+      repair: '#bd6838',
+      tourism: '#2f8f88',
+      finance: '#3d6fd6'
     };
-    const color = colors[category] || '#6366f1';
+    const color = colors[category] || '#3d6fd6';
 
     return L.divIcon({
       className: 'custom-map-pin',
       html: `
         <div style="
-          width: 26px;
-          height: 26px;
+          width: 14px;
+          height: 14px;
           background: ${color};
           border: 2px solid #ffffff;
           border-radius: 50%;
-          box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #ffffff;
-          font-size: 13px;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.35);
           cursor: pointer;
-          transform: translate(-13px, -13px);
-        ">•</div>
+          transform: translate(-7px, -7px);
+        "></div>
       `,
-      iconSize: [26, 26],
-      iconAnchor: [13, 13]
+      iconSize: [14, 14],
+      iconAnchor: [7, 7]
     });
   }
 
@@ -299,29 +448,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const googleSearchQuery = encodeURIComponent(`${place.name} ${place.address} Алматы`);
       const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${googleSearchQuery}`;
+      const catLabel = I18n.getCategoryName(place.category, currentLang);
 
       const popupContent = `
         <div class="popup-card">
           <div class="popup-header">
-            <span class="popup-tag badge-high">${place.confidence_status}</span>
-            <span class="popup-rating" style="font-size: 0.72rem; color: #94a3b8;">${place.source}</span>
+            <span class="popup-tag badge-high">${catLabel}</span>
           </div>
           <div class="popup-name">${place.name}</div>
           <div class="popup-address">${place.address}</div>
-          <div style="font-size: 0.72rem; color: #64748b; margin-bottom: 8px;">
-            ID источника: ${place.source_id} · Проверено: ${place.last_verified_at}
-          </div>
           <a href="${googleMapsUrl}" target="_blank" rel="noopener" class="popup-gmaps-btn">
-            <span>Проверить в Google Maps</span>
+            <span>${t('popup_gmaps')}</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
               <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
           </a>
-          ${(place.source_id === 'user_custom' || place.source_id === 'file_import') ? `
-            <button onclick="window.removeOpportunityPlace('${place.id}')" style="margin-top: 8px; width: 100%; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; padding: 5px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">
-              🗑️ Удалить эту точку
+          ${place.source_id === 'user_custom' ? `
+            <button onclick="window.removeOpportunityPlace('${place.id}')" class="popup-delete-btn">
+              ${t('popup_delete')}
             </button>
           ` : ''}
         </div>
@@ -331,21 +477,12 @@ document.addEventListener('DOMContentLoaded', () => {
       markersLayerGroup.addLayer(marker);
     });
 
-    // Обновление счетчиков в панели аудита
-    updateAuditCounters(visiblePlaces.length);
-  }
-
-  function updateAuditCounters(currentVisibleCount) {
-    const verifiedCountElem = document.getElementById('stat-verified-count');
-    if (verifiedCountElem) {
-      verifiedCountElem.textContent = activePlaces.length;
-    }
+    updateToolbarStatus(visiblePlaces.length);
   }
 
   // ==========================================================================
-  // 5. Переключение районов и фильтров категорий
+  // 5. Переключение районов и категорий
   // ==========================================================================
-
   const districtSelect = document.getElementById('district-select');
   if (districtSelect) {
     districtSelect.addEventListener('change', (e) => {
@@ -361,16 +498,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (target.geojson) {
           renderDistrictBoundaries(currentDistrictKey);
         } else {
-          map.flyTo(target.center, target.zoom, { duration: 1.0 });
-          updateDistrictBanner(target, false);
+          map.flyTo(target.center, target.zoom, { duration: 0.8 });
+          updateDistrictBanner(target);
         }
         renderMarkers();
 
-        // Синхронизация с формой калькулятора
         const calcDistrict = document.getElementById('calc-district');
         if (calcDistrict) calcDistrict.value = currentDistrictKey;
 
-        // Пересчет скоринга при смене района
         runScoringCalculation();
       }
     });
@@ -388,7 +523,6 @@ document.addEventListener('DOMContentLoaded', () => {
       currentCategory = btn.getAttribute('data-category');
       renderMarkers();
 
-      // Если в калькуляторе выбрана соответствующая категория, синхронизируем
       const calcCat = document.getElementById('calc-category');
       if (calcCat && currentCategory !== 'all') {
         calcCat.value = currentCategory;
@@ -398,127 +532,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 6. Запрос данных из Google Places API и Overpass API
+  // 6. Калькулятор потенциала ниши + текстовый анализ, плюсы/минусы и советы
   // ==========================================================================
-
-  const liveGoogleBtn = document.getElementById('btn-fetch-live-google');
-  const liveFetchBtn = document.getElementById('btn-fetch-live-osm');
-
-  if (liveGoogleBtn) {
-    liveGoogleBtn.addEventListener('click', async () => {
-      liveGoogleBtn.disabled = true;
-      liveGoogleBtn.innerHTML = `
-        <svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 2a10 10 0 0 1 10 10"></path>
-        </svg>
-        <span>Запрос к Google Places...</span>
-      `;
-
-      if (liveDataLabel) liveDataLabel.innerHTML = 'Запрос к Google Places API (Google Maps Platform)...';
-
-      const targetDistrict = GeoData.DISTRICTS[currentDistrictKey];
-      const targetCategory = currentCategory === 'all' ? 'food' : currentCategory;
-      const result = await ApiProvider.fetchGooglePlacesOrganizations(targetDistrict.center, 3500, targetCategory, ApiProvider.GOOGLE_MAPS_API_KEY, 8000);
-
-      liveGoogleBtn.disabled = false;
-      liveGoogleBtn.innerHTML = `
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-        <span>Google Places API</span>
-      `;
-
-      if (result.success && result.data.length > 0) {
-        // Дедупликация и объединение с активной базой
-        const combined = [...activePlaces, ...result.data];
-        const dedupResult = Analytics.deduplicatePlaces(combined, 35);
-        activePlaces = dedupResult.places;
-
-        if (liveDataLabel) {
-          liveDataLabel.innerHTML = `Источник POI: <strong>Google Places API</strong> (найдено ${result.count} объектов, объединено дубликатов: ${dedupResult.duplicatesRemoved})`;
-        }
-        if (dataStatusBadge) {
-          dataStatusBadge.textContent = 'Google Places Active';
-          dataStatusBadge.className = 'status-live';
-        }
-
-        const dupElem = document.getElementById('stat-duplicates-count');
-        if (dupElem) dupElem.textContent = dedupResult.duplicatesRemoved;
-
-        renderMarkers();
-        runScoringCalculation();
-      } else {
-        if (liveDataLabel) {
-          liveDataLabel.innerHTML = `<span style="color: #f59e0b;">${result.error || 'Не удалось получить точки из Google Places API.'}</span>`;
-        }
-      }
-    });
+  function getLocalizedBadge(evalRes) {
+    if (evalRes.perspectiveClass === 'badge-high') return t('badge_high');
+    if (evalRes.perspectiveClass === 'badge-low') return t('badge_low');
+    return t('badge_mid');
   }
 
-  if (liveFetchBtn) {
-    liveFetchBtn.addEventListener('click', async () => {
-      liveFetchBtn.disabled = true;
-      liveFetchBtn.innerHTML = `
-        <svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="12" y1="2" x2="12" y2="6"></line>
-          <line x1="12" y1="18" x2="12" y2="22"></line>
-          <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-          <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-          <line x1="2" y1="12" x2="6" y2="12"></line>
-          <line x1="18" y1="12" x2="22" y2="12"></line>
-          <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-          <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-        </svg>
-        <span>Запрос к Overpass API...</span>
-      `;
-
-      if (liveDataLabel) liveDataLabel.innerHTML = 'Запрос к серверам OpenStreetMap...';
-
-      const bbox = GeoData.ALMATY_BBOX;
-      const targetCategory = currentCategory === 'all' ? 'food' : currentCategory;
-      const result = await ApiProvider.fetchOsmOrganizations(bbox, targetCategory, 9000);
-
-      liveFetchBtn.disabled = false;
-      liveFetchBtn.innerHTML = `
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-        </svg>
-        <span>Overpass API</span>
-      `;
-
-      if (result.success && result.data.length > 0) {
-        // Дедупликация и объединение с локальной базой
-        const combined = [...activePlaces, ...result.data];
-        const dedupResult = Analytics.deduplicatePlaces(combined, 35);
-        activePlaces = dedupResult.places;
-
-        if (liveDataLabel) {
-          liveDataLabel.innerHTML = `Источник POI: <strong>Live Overpass API</strong> (получено ${result.count} точек, объединен дубликатов: ${dedupResult.duplicatesRemoved})`;
-        }
-        if (dataStatusBadge) {
-          dataStatusBadge.textContent = 'Live OSM Active';
-          dataStatusBadge.className = 'status-live';
-        }
-
-        const dupElem = document.getElementById('stat-duplicates-count');
-        if (dupElem) dupElem.textContent = dedupResult.duplicatesRemoved;
-
-        renderMarkers();
-        runScoringCalculation();
-      } else {
-        // Честное сообщение об ошибке API без подмены фиктивными данными
-        if (liveDataLabel) {
-          liveDataLabel.innerHTML = `<span style="color: #f59e0b;">${result.error || 'Публичные сервера OSM перегружены. Нет данных для показа.'}</span>`;
-        }
-      }
+  function renderListItems(elId, items) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '';
+    (items || []).forEach(txt => {
+      const li = document.createElement('li');
+      li.textContent = txt;
+      el.appendChild(li);
     });
   }
-
-  // ==========================================================================
-  // 7. Интерактивный математический скоринг ниши
-  // ==========================================================================
 
   function runScoringCalculation() {
     let districtKey = document.getElementById('calc-district')?.value || currentDistrictKey;
@@ -530,13 +561,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const district = GeoData.DISTRICTS[districtKey];
     if (!district) return;
 
-    // Получаем реальные подтвержденные точки в данном районе
+    const locale = currentLang === 'en' ? 'en-US' : 'ru-RU';
     const districtPlaces = getDistrictPlaces(districtKey, 'all');
-
-    // Расчет по математической формуле
     const evaluation = Analytics.evaluateOpportunity(district, categoryKey, districtPlaces, budget, experience);
 
-    // Обновление элементов интерфейса
+    const dName = I18n.getDistrictName(districtKey, currentLang);
+    const catLabel = I18n.getCategoryName(categoryKey, currentLang);
+    const badgeLabel = getLocalizedBadge(evaluation);
+
     const resScore = document.getElementById('res-score');
     const resBadge = document.getElementById('res-badge');
     const resTitle = document.getElementById('res-title');
@@ -544,37 +576,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const resCompHint = document.getElementById('res-comp-hint');
     const resPerThousand = document.getElementById('res-per-thousand');
     const resPayback = document.getElementById('res-payback');
-    const resConf = document.getElementById('res-confidence');
 
     if (resScore) resScore.textContent = evaluation.finalScore;
     if (resBadge) {
       resBadge.className = `result-tag ${evaluation.perspectiveClass}`;
-      resBadge.textContent = evaluation.perspectiveBadge;
+      resBadge.textContent = badgeLabel;
     }
-    if (resTitle) {
-      const catLabel = Analytics.CATEGORY_PROFILES[categoryKey]?.label || categoryKey;
-      resTitle.textContent = `${catLabel} (${district.name})`;
-    }
-    if (resComp) {
-      resComp.textContent = `${evaluation.competitorDensityPerKm2} / км²`;
-    }
-    if (resCompHint) {
-      const sourceNote = activePlaces.length === 0
-        ? 'Нажмите кнопку API для загрузки данных'
-        : `${evaluation.competitorCount} точек из API`;
-      resCompHint.textContent = sourceNote;
-    }
-    if (resPerThousand) {
-      resPerThousand.textContent = `${evaluation.competitorsPer1000People}`;
-    }
-    if (resPayback) {
-      resPayback.textContent = evaluation.paybackRange;
-    }
-    if (resConf) {
-      resConf.textContent = evaluation.confidencePercent;
-    }
+    if (resTitle) resTitle.textContent = `${catLabel} (${dName})`;
+    if (resComp) resComp.textContent = `${evaluation.competitorDensityPerKm2} ${t('km2_unit')}`;
+    if (resCompHint) resCompHint.textContent = t('comp_in_district')(evaluation.competitorCount);
+    if (resPerThousand) resPerThousand.textContent = `${evaluation.competitorsPer1000People}`;
+    if (resPayback) resPayback.textContent = evaluation.paybackRange.replace('мес.', t('payback_unit'));
 
-    // Обновление полос факторной декомпозиции
     const demBar = document.getElementById('factor-dem-bar');
     const demVal = document.getElementById('factor-dem-val');
     const compBar = document.getElementById('factor-comp-bar');
@@ -601,38 +614,37 @@ document.addEventListener('DOMContentLoaded', () => {
       riskBar.style.width = `${Math.min(100, evaluation.factors.riskPenalty * 5)}%`;
     }
 
-    // Примечание о достоверности и формула
-    const confBox = document.getElementById('res-confidence-box');
-    const confNote = document.getElementById('res-confidence-note');
-    const formulaElem = document.getElementById('res-formula');
+    // Текстовый анализ, плюсы, минусы и рекомендации
+    const insights = I18n.buildBusinessInsights(district, categoryKey, evaluation, budget, experience, currentLang);
+    const analysisEl = document.getElementById('insights-analysis-text');
+    if (analysisEl) analysisEl.textContent = insights.analysis;
+    renderListItems('insights-pros-list', insights.pros);
+    renderListItems('insights-cons-list', insights.cons);
+    renderListItems('insights-recs-list', insights.recs);
 
-    if (confBox && confNote) {
-      if (activePlaces.length === 0) {
-        confNote.textContent = 'Данные об организациях ещё не загружены. Нажмите «Google Places API» или «Overpass API» для получения реальных данных.';
-        confBox.className = 'confidence-alert-box alert-warning';
-      } else {
-        confNote.textContent = evaluation.confidenceNote;
-        if (parseInt(evaluation.confidencePercent) < 65) {
-          confBox.className = 'confidence-alert-box alert-warning';
-        } else {
-          confBox.className = 'confidence-alert-box';
-        }
-      }
-    }
-
-    if (formulaElem) {
-      formulaElem.textContent = evaluation.formulaExplanation;
-    }
-
-    // Подсветка карточки
-    const resultCard = document.getElementById('results-panel');
-    if (resultCard) {
-      resultCard.style.boxShadow = '0 0 35px rgba(99, 102, 241, 0.35)';
-      setTimeout(() => {
-        resultCard.style.boxShadow = '';
-      }, 700);
+    // Живое доказательство расчёта во вкладке «Как работает анализ»
+    const liveProofTitle = document.getElementById('live-proof-title');
+    const liveProofLines = document.getElementById('live-proof-lines');
+    const liveProofResult = document.getElementById('live-proof-result');
+    if (liveProofTitle && liveProofLines && liveProofResult) {
+      const targetNorm = Analytics.CATEGORY_PROFILES[categoryKey]?.targetDensityPer1000 || 0.45;
+      const stats = district.official_stats;
+      liveProofTitle.textContent = t('live_proof_header')(dName, catLabel);
+      liveProofLines.innerHTML = `
+        <div>${t('live_proof_l1')(stats.population_density_per_km2.toLocaleString(locale), evaluation.factors.demandContribution)}</div>
+        <div>${t('live_proof_l2')(evaluation.competitorCount, evaluation.competitorsPer1000People, targetNorm, evaluation.factors.competitionContribution)}</div>
+        <div>${t('live_proof_l3')(stats.avg_monthly_salary_kzt.toLocaleString(locale), evaluation.factors.infraContribution)}</div>
+        <div>${t('live_proof_l4')(evaluation.factors.riskPenalty)}</div>
+        <div>${evaluation.formulaExplanation}</div>
+      `;
+      liveProofResult.textContent = t('live_proof_res')(evaluation.finalScore, badgeLabel);
     }
   }
+
+  ['calc-district', 'calc-category', 'calc-budget', 'calc-experience'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', runScoringCalculation);
+  });
 
   const calculateBtn = document.getElementById('calculate-btn');
   if (calculateBtn) {
@@ -652,12 +664,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 7.5. Интерактивное добавление, импорт и экспорт организаций
+  // 7. Пользовательские точки на карте
   // ==========================================================================
-
-  const LOCAL_STORAGE_CUSTOM_KEY = 'opportunity_user_places_v1';
-
-  // Загружаем сохраненные пользователем точки из localStorage
   function loadStoredCustomPlaces() {
     try {
       const stored = localStorage.getItem(LOCAL_STORAGE_CUSTOM_KEY);
@@ -670,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     } catch (e) {
-      console.warn('Не удалось загрузить сохраненные точки из localStorage:', e);
+      console.warn('Не удалось загрузить сохранённые точки:', e);
     }
   }
 
@@ -680,11 +688,10 @@ document.addEventListener('DOMContentLoaded', () => {
       stored.push(newCustomPlace);
       localStorage.setItem(LOCAL_STORAGE_CUSTOM_KEY, JSON.stringify(stored));
     } catch (e) {
-      console.warn('Не удалось сохранить точку в localStorage:', e);
+      console.warn('Не удалось сохранить точку:', e);
     }
   }
 
-  // Модальное окно ручного добавления
   const modalAdd = document.getElementById('modal-add-place');
   const btnOpenAdd = document.getElementById('btn-open-add-modal');
   const btnCloseAdd = document.getElementById('btn-close-add-modal');
@@ -713,14 +720,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnCloseAdd) btnCloseAdd.addEventListener('click', closeAddModal);
   if (btnCancelAdd) btnCancelAdd.addEventListener('click', closeAddModal);
 
-  // Выбор точки кликом на карте
   if (btnPickOnMap) {
     btnPickOnMap.addEventListener('click', () => {
       isPickingOnMap = true;
       if (modalAdd) modalAdd.style.display = 'none';
       mapElement.classList.add('map-crosshair-mode');
       if (liveDataLabel) {
-        liveDataLabel.innerHTML = '<strong style=\"color: #6366f1;\">📍 Режим выбора: кликните на карте, чтобы установить координаты заведения</strong>';
+        liveDataLabel.innerHTML = `<strong>${t('pick_hint')}</strong>`;
       }
     });
   }
@@ -729,14 +735,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isPickingOnMap) {
       isPickingOnMap = false;
       mapElement.classList.remove('map-crosshair-mode');
-      const lat = Number(e.latlng.lat.toFixed(5));
-      const lng = Number(e.latlng.lng.toFixed(5));
-
-      if (inputLat) inputLat.value = lat;
-      if (inputLng) inputLng.value = lng;
-
+      if (inputLat) inputLat.value = Number(e.latlng.lat.toFixed(5));
+      if (inputLng) inputLng.value = Number(e.latlng.lng.toFixed(5));
       if (modalAdd) modalAdd.style.display = 'flex';
-      initDataStatus();
+      updateToolbarStatus(getDistrictPlaces(currentDistrictKey, currentCategory).length);
     }
   });
 
@@ -745,19 +747,18 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const name = document.getElementById('new-place-name')?.value.trim();
       const category = document.getElementById('new-place-category')?.value || 'food';
-      const address = document.getElementById('new-place-address')?.value.trim() || 'г. Алматы (адрес указан пользователем)';
+      const address = document.getElementById('new-place-address')?.value.trim() || 'г. Алматы';
       const lat = parseFloat(inputLat?.value);
       const lng = parseFloat(inputLng?.value);
 
       if (!name || isNaN(lat) || isNaN(lng)) {
-        alert('Пожалуйста, заполните название и корректные координаты.');
+        alert(t('alert_fill'));
         return;
       }
 
-      // Валидация Bounding Box Алматы
       const val = Analytics.validateCoordinates(lat, lng, GeoData.ALMATY_BBOX);
       if (!val.valid) {
-        alert('Координаты находятся за пределами Алматы: ' + val.reason);
+        alert(t('alert_bbox') + val.reason);
         return;
       }
 
@@ -768,7 +769,7 @@ document.addEventListener('DOMContentLoaded', () => {
         address,
         latitude: lat,
         longitude: lng,
-        source: 'Добавлено пользователем',
+        source: 'Custom',
         source_id: 'user_custom',
         last_verified_at: new Date().toISOString().split('T')[0],
         confidence_status: 'USER_VERIFIED'
@@ -781,194 +782,231 @@ document.addEventListener('DOMContentLoaded', () => {
       formAddPlace.reset();
       renderMarkers();
       runScoringCalculation();
-      initDataStatus();
     });
   }
 
-  // Модальное окно импорта (CSV / JSON)
-  const modalImport = document.getElementById('modal-import-places');
-  const btnOpenImport = document.getElementById('btn-open-import-modal');
-  const btnCloseImport = document.getElementById('btn-close-import-modal');
-  const btnCancelImport = document.getElementById('btn-cancel-import-modal');
-  const btnDoImport = document.getElementById('btn-do-import');
-  const fileImportInput = document.getElementById('file-import-input');
-  const textImportInput = document.getElementById('text-import-input');
-  const importStatusMsg = document.getElementById('import-status-msg');
-
-  if (btnOpenImport) {
-    btnOpenImport.addEventListener('click', () => {
-      if (modalImport) modalImport.style.display = 'flex';
-      if (importStatusMsg) importStatusMsg.style.display = 'none';
-    });
-  }
-
-  function closeImportModal() {
-    if (modalImport) modalImport.style.display = 'none';
-  }
-
-  if (btnCloseImport) btnCloseImport.addEventListener('click', closeImportModal);
-  if (btnCancelImport) btnCancelImport.addEventListener('click', closeImportModal);
-
-  function parseCsvOrJson(rawText) {
-    const text = rawText.trim();
-    if (!text) return [];
-
-    // Попытка распарсить как JSON
-    if (text.startsWith('[') || text.startsWith('{')) {
-      try {
-        const json = JSON.parse(text);
-        const arr = Array.isArray(json) ? json : (json.places || json.items || [json]);
-        return arr.map(item => ({
-          name: item.name || item['название'] || 'Без названия',
-          category: item.category || item['категория'] || 'food',
-          address: item.address || item['адрес'] || 'г. Алматы',
-          latitude: parseFloat(item.latitude || item.lat || item['широта']),
-          longitude: parseFloat(item.longitude || item.lng || item.lon || item['долгота'])
-        })).filter(p => !isNaN(p.latitude) && !isNaN(p.longitude));
-      } catch (err) {}
-    }
-
-    // Парсим как CSV (с разделителем ; или ,)
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-    if (lines.length < 2) return [];
-
-    const delimiter = lines[0].includes(';') ? ';' : ',';
-    const headers = lines[0].toLowerCase().split(delimiter).map(h => h.trim().replace(/['"]/g, ''));
-
-    const nameIdx = headers.findIndex(h => h.includes('name') || h.includes('назв'));
-    const catIdx = headers.findIndex(h => h.includes('cat') || h.includes('катег'));
-    const latIdx = headers.findIndex(h => h === 'lat' || h.includes('шир') || h.includes('latitude'));
-    const lngIdx = headers.findIndex(h => h === 'lng' || h === 'lon' || h.includes('долг') || h.includes('longitude'));
-    const addrIdx = headers.findIndex(h => h.includes('addr') || h.includes('адрес'));
-
-    const places = [];
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(delimiter).map(c => c.trim().replace(/^["']|["']$/g, ''));
-      if (cols.length < 3) continue;
-
-      const lat = parseFloat(cols[latIdx >= 0 ? latIdx : 2]);
-      const lng = parseFloat(cols[lngIdx >= 0 ? lngIdx : 3]);
-      if (isNaN(lat) || isNaN(lng)) continue;
-
-      places.push({
-        name: (nameIdx >= 0 && cols[nameIdx]) ? cols[nameIdx] : 'Импортированная точка #' + i,
-        category: (catIdx >= 0 && cols[catIdx]) ? cols[catIdx] : 'food',
-        address: (addrIdx >= 0 && cols[addrIdx]) ? cols[addrIdx] : 'г. Алматы',
-        latitude: lat,
-        longitude: lng
-      });
-    }
-
-    return places;
-  }
-
-  if (btnDoImport) {
-    btnDoImport.addEventListener('click', async () => {
-      let content = textImportInput ? textImportInput.value : '';
-
-      if (fileImportInput && fileImportInput.files && fileImportInput.files[0]) {
-        try {
-          content = await fileImportInput.files[0].text();
-        } catch (e) {
-          alert('Ошибка чтения файла: ' + e.message);
-          return;
-        }
-      }
-
-      const parsed = parseCsvOrJson(content);
-      if (parsed.length === 0) {
-        if (importStatusMsg) {
-          importStatusMsg.style.display = 'block';
-          importStatusMsg.innerHTML = '<span style=\"color: #ef4444;\">Не удалось распознать точки. Проверьте формат CSV или JSON.</span>';
-        }
-        return;
-      }
-
-      let addedCount = 0;
-      parsed.forEach(p => {
-        const val = Analytics.validateCoordinates(p.latitude, p.longitude, GeoData.ALMATY_BBOX);
-        if (val.valid) {
-          const item = {
-            id: 'import_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-            name: p.name,
-            category: p.category,
-            address: p.address,
-            latitude: p.latitude,
-            longitude: p.longitude,
-            source: 'Импортировано из файла',
-            source_id: 'file_import',
-            last_verified_at: new Date().toISOString().split('T')[0],
-            confidence_status: 'IMPORTED'
-          };
-          activePlaces.push(item);
-          saveStoredCustomPlaces(item);
-          addedCount++;
-        }
-      });
-
-      if (importStatusMsg) {
-        importStatusMsg.style.display = 'block';
-        importStatusMsg.innerHTML = `<span style=\"color: #10b981;\">Успешно импортировано ${addedCount} объектов на карту!</span>`;
-      }
-
-      setTimeout(() => {
-        closeImportModal();
-        renderMarkers();
-        runScoringCalculation();
-        initDataStatus();
-      }, 1000);
-    });
-  }
-
-  // Экспорт точек в файл JSON
-  const btnExport = document.getElementById('btn-export-places');
-  if (btnExport) {
-    btnExport.addEventListener('click', () => {
-      if (activePlaces.length === 0) {
-        alert('Нет объектов для экспорта.');
-        return;
-      }
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(activePlaces, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute('href', dataStr);
-      downloadAnchor.setAttribute('download', 'almaty_businesses_export_' + new Date().toISOString().split('T')[0] + '.json');
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    });
-  }
-
-  // Сброс к исходной проверенной базе Google Places
-  const btnClear = document.getElementById('btn-clear-places');
   if (btnClear) {
     btnClear.addEventListener('click', () => {
-      if (confirm('Сбросить карту к исходному набору из 179 проверенных объектов Google Places?')) {
+      if (confirm(t('confirm_clear'))) {
         localStorage.removeItem(LOCAL_STORAGE_CUSTOM_KEY);
         activePlaces = [...GeoData.VERIFIED_ORGANIZATIONS];
         renderMarkers();
         runScoringCalculation();
-        initDataStatus();
       }
     });
   }
 
-  window.removeOpportunityPlace = function(id) {
+  window.removeOpportunityPlace = function (id) {
     activePlaces = activePlaces.filter(p => p.id !== id);
     try {
       const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_CUSTOM_KEY) || '[]');
       const filtered = stored.filter(p => p.id !== id);
       localStorage.setItem(LOCAL_STORAGE_CUSTOM_KEY, JSON.stringify(filtered));
-    } catch(e) {}
+    } catch (e) {}
     renderMarkers();
     runScoringCalculation();
-    initDataStatus();
   };
 
-  // Загружаем сохраненные пользовательские точки
-  loadStoredCustomPlaces();
+  // ==========================================================================
+  // 8. Контекст и инициализация чат-бота Gemini AI
+  // ==========================================================================
+  function getAIContext() {
+    let districtKey = document.getElementById('calc-district')?.value || currentDistrictKey;
+    if (districtKey === 'all') districtKey = 'kz-ala-bostandyk';
+    const categoryKey = document.getElementById('calc-category')?.value || 'food';
+    const budget = document.getElementById('calc-budget')?.value || 'medium';
+    const experience = document.getElementById('calc-experience')?.value || 'experienced';
 
-  initDataStatus();
+    const district = GeoData.DISTRICTS[districtKey];
+    const districtPlaces = getDistrictPlaces(districtKey, 'all');
+    const evaluation = Analytics.evaluateOpportunity(district, categoryKey, districtPlaces, budget, experience);
+    const insights = I18n.buildBusinessInsights(district, categoryKey, evaluation, budget, experience, currentLang);
+
+    const districtRanking = Object.values(GeoData.DISTRICTS).map(d => {
+      const dPlaces = getDistrictPlaces(d.id, 'all');
+      const ev = Analytics.evaluateOpportunity(d, categoryKey, dPlaces, budget, experience);
+      return {
+        id: d.id,
+        name: I18n.getDistrictName(d.id, currentLang),
+        score: ev.finalScore,
+        competitors: ev.competitorCount,
+        density: d.official_stats.population_density_per_km2,
+        salary: d.official_stats.avg_monthly_salary_kzt,
+        rentMin: d.official_stats.retail_rent_min_kzt,
+        rentMax: d.official_stats.retail_rent_max_kzt
+      };
+    }).sort((a, b) => b.score - a.score);
+
+    return {
+      lang: currentLang,
+      districtId: districtKey,
+      districtName: I18n.getDistrictName(districtKey, currentLang),
+      categoryKey,
+      categoryName: I18n.getCategoryName(categoryKey, currentLang),
+      population: district.official_stats.population,
+      density: district.official_stats.population_density_per_km2,
+      salary: district.official_stats.avg_monthly_salary_kzt,
+      rentMin: district.official_stats.retail_rent_min_kzt,
+      rentMax: district.official_stats.retail_rent_max_kzt,
+      competitorCount: evaluation.competitorCount,
+      competitorsPer1000: evaluation.competitorsPer1000People,
+      score: evaluation.finalScore,
+      perspectiveBadge: getLocalizedBadge(evaluation),
+      paybackRange: evaluation.paybackRange,
+      budgetLabel: t(`budget_${budget}`),
+      expLabel: t(`exp_${experience}`),
+      totalPlaces: activePlaces.length,
+      insights,
+      districtRanking
+    };
+  }
+
+  loadStoredCustomPlaces();
+  translateDynamicControls();
   renderDistrictBoundaries(currentDistrictKey);
   renderMarkers();
   runScoringCalculation();
+
+  const mapSkeleton = document.getElementById('map-skeleton');
+  if (mapSkeleton) {
+    mapSkeleton.classList.add('is-hidden');
+  }
+
+  const modalLegal = document.getElementById('modal-legal');
+  const btnOpenLegal = document.getElementById('btn-open-legal');
+  const btnCloseLegal = document.getElementById('btn-close-legal-modal');
+  if (btnOpenLegal && modalLegal) {
+    btnOpenLegal.addEventListener('click', (e) => {
+      e.preventDefault();
+      modalLegal.style.display = 'flex';
+    });
+  }
+  if (btnCloseLegal && modalLegal) {
+    btnCloseLegal.addEventListener('click', () => {
+      modalLegal.style.display = 'none';
+    });
+  }
+
+  if (AIChat) {
+    chatController = AIChat.initChatWidget(getAIContext);
+  }
+
+  // ==========================================================================
+  // 9. Сценарий «Попробовать за 60 секунд» (Try Demo Presets)
+  // ==========================================================================
+  document.querySelectorAll('.demo-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.getAttribute('data-demo-district');
+      const c = btn.getAttribute('data-demo-category');
+      const b = btn.getAttribute('data-demo-budget');
+      const e = btn.getAttribute('data-demo-exp');
+
+      const calcDist = document.getElementById('calc-district');
+      const calcCat = document.getElementById('calc-category');
+      const calcBud = document.getElementById('calc-budget');
+      const calcExp = document.getElementById('calc-experience');
+
+      if (calcDist && d) calcDist.value = d;
+      if (calcCat && c) calcCat.value = c;
+      if (calcBud && b) calcBud.value = b;
+      if (calcExp && e) calcExp.value = e;
+
+      runScoringCalculation();
+      document.getElementById('analyzer-section')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ==========================================================================
+  // 10. Петля роста: Share Result (UTM-ссылка) + Обратная связь (Feedback)
+  // ==========================================================================
+  const btnShareResult = document.getElementById('btn-share-result');
+  const shareToast = document.getElementById('share-toast');
+  if (btnShareResult) {
+    btnShareResult.addEventListener('click', async () => {
+      const ctx = getAIContext();
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?utm_source=share&district=${encodeURIComponent(ctx.districtId)}&category=${encodeURIComponent(ctx.categoryKey)}`;
+      const shareText = `OpportunityAI: ${ctx.categoryName} (${ctx.districtName}) — ${ctx.score}/100 (${ctx.perspectiveBadge}). ${shareUrl}`;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareText);
+        }
+      } catch (err) {}
+
+      if (shareToast) {
+        shareToast.style.display = 'block';
+        setTimeout(() => { shareToast.style.display = 'none'; }, 3500);
+      }
+    });
+  }
+
+  const FEEDBACK_STORAGE_KEY = 'opportunity_feedback_v1';
+  const modalFeedback = document.getElementById('modal-feedback');
+  const btnOpenFeedback = document.getElementById('btn-open-feedback');
+  const btnFooterFeedback = document.getElementById('btn-footer-feedback');
+  const btnCloseFeedback = document.getElementById('btn-close-feedback-modal');
+  const formFeedback = document.getElementById('form-feedback');
+  const feedbackStatusMsg = document.getElementById('feedback-status-msg');
+  const btnExportFeedback = document.getElementById('btn-export-feedback');
+
+  function openFeedbackModal(e) {
+    if (e) e.preventDefault();
+    if (feedbackStatusMsg) feedbackStatusMsg.style.display = 'none';
+    if (modalFeedback) modalFeedback.style.display = 'flex';
+  }
+
+  if (btnOpenFeedback) btnOpenFeedback.addEventListener('click', openFeedbackModal);
+  if (btnFooterFeedback) btnFooterFeedback.addEventListener('click', openFeedbackModal);
+  if (btnCloseFeedback && modalFeedback) {
+    btnCloseFeedback.addEventListener('click', () => { modalFeedback.style.display = 'none'; });
+  }
+
+  if (formFeedback) {
+    formFeedback.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q1 = document.getElementById('fb-q1')?.value.trim() || '';
+      const q2 = document.getElementById('fb-q2')?.value.trim() || '';
+      const wtp = document.querySelector('input[name="fb-wtp"]:checked')?.value || '$0';
+
+      const entry = {
+        timestamp: new Date().toISOString(),
+        lang: currentLang,
+        q1_useful: q1,
+        q2_missing: q2,
+        q3_willingness_to_pay: wtp
+      };
+
+      try {
+        const list = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
+        list.push(entry);
+        localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {}
+
+      console.info('OpportunityAI Feedback:', entry);
+      if (feedbackStatusMsg) feedbackStatusMsg.style.display = 'block';
+      formFeedback.reset();
+      setTimeout(() => {
+        if (modalFeedback) modalFeedback.style.display = 'none';
+      }, 1400);
+    });
+  }
+
+  if (btnExportFeedback) {
+    btnExportFeedback.addEventListener('click', () => {
+      let data = '[]';
+      try {
+        data = localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]';
+      } catch (err) {}
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `opportunity_feedback_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
 });

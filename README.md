@@ -1,96 +1,75 @@
-# OpportunityAI — Анализ локального рынка и возможностей бизнеса (Алматы)
+# OpportunityAI (`v0.2 Beta`)
 
-Аналитическая геопространственная платформа для поиска перспективных мест открытия малого бизнеса на основе официальной статистики, реальных картографических данных и открытых реестров.
+**Geospatial Market Intelligence & Location Scoring for Small Businesses in Almaty**
 
----
+* **Live Demo:** [https://bzndhejnd-create.github.io/SOSASOSA/](https://bzndhejnd-create.github.io/SOSASOSA/) *(or your Cloudflare Pages URL)*
+* **Repository:** [https://github.com/bzndhejnd-create/SOSASOSA](https://github.com/bzndhejnd-create/SOSASOSA)
 
-## 📌 Архитектура проекта и источники данных
-
-Проект полностью исключает случайную генерацию координат, фиктивные компании и вымышленные рейтинги.
-
-### 1. Географическая привязка и точные границы районов
-* **Стандарт:** WGS84 GeoJSON (RFC 7946, координаты `[longitude, latitude]`).
-* **Точные границы OpenStreetMap (все 8 районов Алматы):**
-  * Алатауский район (OSM Relation: 3072216)
-  * Алмалинский район (OSM Relation: 3072807)
-  * Ауэзовский район (OSM Relation: 3072808)
-  * Бостандыкский район (OSM Relation: 3390291)
-  * Жетысуский район (OSM Relation: 3072130)
-  * Медеуский район (OSM Relation: 3072217)
-  * Наурызбайский район (OSM Relation: 5460063)
-  * Турксибский район (OSM Relation: 3072001)
-* **Пространственная привязка:** Алгоритм *Ray-Casting Point-in-Polygon (PIP)* с нативной поддержкой сложных контуров MultiPolygon и Polygon.
-
-### 2. Официальная демографическая статистика
-* **Источник:** Бюро национальной статистики Агентства по стратегическому планированию и реформам Республики Казахстан (stat.gov.kz).
-* **Показатели по всем 8 районам г. Алматы (2024–2025):**
-  * Фактическая численность постоянного населения (суммарно 2.28 млн чел.)
-  * Урбанизированная и общая площадь (км²)
-  * Плотность населения на км²
-  * Среднемесячная номинальная заработная плата
-  * Ориентиры арендных ставок коммерческой недвижимости
-
-### 3. Реестр организаций, картография и Google Maps Platform
-* **Схема данных организации:**
-  ```json
-  {
-    "id": "gmaps_ChIJN1t_tDeuEmsRUsoyG83frY4",
-    "name": "Presso Coffee",
-    "category": "food",
-    "address": "улица Жарокова, 180",
-    "latitude": 43.2285,
-    "longitude": 76.9185,
-    "source": "Google Places API",
-    "source_id": "gmaps/ChIJN1t_tDeuEmsRUsoyG83frY4",
-    "last_verified_at": "2025-01-12",
-    "confidence_status": "VERIFIED_GOOGLE"
-  }
-  ```
-* **Провайдеры и картография:**
-  * **Google Maps Картографический слой:** `mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}` (Roadmap).
-  * **Google Places API:** поиск действующих организаций в реальном времени с нативной дедупликацией.
-  * Прямая интеграция с **Overpass API** (`api_provider.js`) с поддержкой зеркал и таймаутов.
-  * Прямой переход к просмотру объекта в **Google Maps**.
-* **Очистка данных:**
-  * Автоматический фильтр выхода за пределы Bounding Box г. Алматы (`43.1200`–`43.3800` N, `76.7500`–`77.1000` E).
-  * Дедупликация объектов в радиусе 35 метров по совпадению нормализованного названия.
-
-### 4. Документированная формула скоринга
-$$\text{Score} = \text{round}\left(100 \times \left(w_{dem} \cdot S_{dem} + w_{comp} \cdot S_{comp} + w_{infra} \cdot S_{infra} - w_{risk} \cdot R_{exp}\right)\right)$$
-
-* $S_{dem}$ — индекс спроса на основе плотности населения района.
-* $S_{comp}$ — индекс незаполненности рынка (соотношение числа конкурентов к целевой норме на 1000 жителей).
-* $S_{infra}$ — индекс инфраструктуры и покупательной способности (средняя зарплата района).
-* $R_{exp}$ — поправка на риск недостатка бюджета и опыта основателя.
-* Веса факторов адаптируются под профиль бизнеса (общепит, образование, IT, медицина и др.).
-* **Индекс достоверности (Confidence Index):** если выборка недостаточна, система явно понижает уверенность и выводит предупреждение.
+> **Screenshots:**
+> - `[Placeholder: Hero & Interactive Map of 8 Almaty Districts]`
+> - `[Placeholder: Niche Potential Calculator with Pros/Cons & Recommendations]`
+> - `[Placeholder: Gemini AI Assistant & Methodology Proof]`
 
 ---
 
-## 🧪 Запуск автоматизированного тестирования
+## 1. Problem & Target Audience
+Opening a small business in Almaty often relies on intuition rather than local market data. First-time founders lack an accessible tool that combines official district demographics, purchasing power, and real competitor density in one place—leading to poor site selection, underestimated rent pressure, and early closures.
 
-Для запуска 12 тестов аудита:
-```bash
-node tests/test_audit.js
-```
-
-Проверяются:
-1. Порядок координат WGS84 в GeoJSON.
-2. Локализация полигонов строго в пределах Алматы.
-3. Точность Point-in-Polygon (Ray-Casting).
-4. Наличие всех 8 районов Алматы по классификатору БНС РК и Википедии.
-5. Отсечение точек вне города.
-6. Дедупликация объектов в радиусе 35 метров.
-7. Геодезическая точность формулы Haversine.
-8. Воспроизводимость и факторный анализ скоринга.
-9. Пересчет весов при смене категорий.
-10. Честное снижение уверенности при малой выборке.
-11. Отсутствие фиктивных данных при сбоях внешних API.
-12. Подключение и методы интеграции с Google Maps Platform / Google Places API.
+**Target Audience:**
+- First-time SMB entrepreneurs in Almaty choosing a location across 9 core verticals (food & coffee, education, retail, healthcare, IT/coworking, services, auto/repair, tourism, finance).
+- Commercial real-estate brokers and franchise operators evaluating district saturation.
 
 ---
 
-## 🚀 Запуск проекта
-Проект не требует сборщиков:
-1. Откройте `index.html` в любом современном браузере.
-2. Для публикации в интернете используйте GitHub Pages (ветка `main`).
+## 2. Solution & Key Features
+OpportunityAI is a zero-signup, client-side geospatial analytics platform:
+- **Interactive 8-District Map:** Official OpenStreetMap (WGS84 RFC 7946) district polygons paired with **4,232 verified Google Places businesses** deduplicated within a 35 m radius.
+- **60-Second Demo Presets:** Instant one-click scenarios (`Try in 60 seconds`) on the landing screen so visitors can test location scoring without registration.
+- **Deterministic Niche Scoring (`0–100`):** Transparent Weighted Sum Model combining population demand, market headroom, average district salary, and founder budget/experience risk, plus localized **Pros, Cons, and Actionable Recommendations**.
+- **Trilingual UI & Theme Support:** Full **RU / KZ / EN** localization and monotonic **Dark / Light** themes.
+- **Context-Aware AI Assistant:** Floating chatbot powered by **Google Gemini 2.5 Flash** (with a built-in local analytics fallback when no API key is provided).
+- **Growth & Feedback Loops:** One-click `Share Result` (with `?utm_source=share` tracking) and a 3-question `Leave Feedback` modal with local persistence and JSON export.
+
+---
+
+## 3. Architecture & Tech Stack
+- **Frontend:** Vanilla HTML5, CSS3 (CSS Custom Properties for Dark/Light themes), Vanilla JavaScript (ES6+, IIFE/UMD modules — zero build step).
+- **Mapping & Geospatial Math:** Leaflet.js (`1.9.4`), Google Maps tile layer + CartoDB fallback, Ray-Casting Point-in-Polygon, and WGS84 Haversine distance (`analytics_engine.js`).
+- **Data Sources:**
+  - District boundaries: OpenStreetMap Relations (`3072216`, `3072807`, `3072808`, `3390291`, `3072130`, `3072217`, `5460063`, `3072001`).
+  - Demographics & salaries: Bureau of National Statistics of Kazakhstan (`stat.gov.kz`, 2024–2025).
+  - Business POIs: Google Places Platform (`4,232` verified `gmaps_*` records in `geo_data.js`) + live Overpass/Places hooks (`api_provider.js`).
+- **AI Layer:** Google Gemini API (`gemini-2.5-flash` via `ai_chat.js`) with user-provided browser-local key or deterministic local fallback.
+- **Testing & Deployment:** Automated audit suite (`tests/test_audit.js`), GitHub Actions (`.github/workflows/deploy.yml`) for GitHub Pages, and Cloudflare Pages compatibility.
+
+---
+
+## 4. Current Metrics & User Validation
+*Replace the placeholders below with your real numbers after user testing:*
+- **Verified Businesses Mapped:** `4,232` across `8` Almaty districts (`1,399` in Medeu, `755` in Almaly, `672` in Bostandyk, etc.).
+- **Unique Visitors (Cloudflare Web Analytics):** `[Placeholder: e.g., 120+ unique visitors]`
+- **Feedback Responses Collected:** `[Placeholder: e.g., 18 responses]`
+- **Willingness to Pay (`$3–5` or `$10+/mo`):** `[Placeholder: e.g., 35% of respondents]`
+- **Top Requested Feature:** `[Placeholder: e.g., street-level rent & foot-traffic layer]`
+
+---
+
+## 5. Unit Economics & Monetization Hypothesis
+- **Cost per Location Evaluation (Map + Scoring):** `~$0.0001` `[estimate]` (static CDN hosting + client-side calculation).
+- **Cost per AI Chat Turn (`gemini-2.5-flash`):** `~$0.0004 – $0.001` `[estimate]` per conversation.
+- **Monetization Model (Freemium + B2B):**
+  - **Free (`$0/mo`):** Interactive map, 8-district comparison, and basic niche scoring.
+  - **Pro (`$5–10/mo` `[estimate]`):** PDF/CSV location briefs, unlimited AI advisor queries, and saved project comparisons.
+  - **B2B (`$29/mo` `[estimate]`):** Agency seats for commercial real-estate brokers and franchise teams.
+
+---
+
+## 6. Limitations & What's Next (Roadmap)
+**Current Limitations:**
+- District-level averages (population density, salary, rent) do not yet capture street-by-street micro-variations.
+- Google Places API free-tier quotas limit live on-demand fetching; the static dataset (`4,232` POIs) is periodically refreshed.
+
+**Roadmap:**
+- `v0.3`: One-click PDF location brief export for landlords and investors.
+- `v0.4`: Foot-traffic, transit stops, and street-level rent heatmap layer.
+- `v0.5`: Lightweight serverless backend (Cloudflare Workers + D1) for shared reports and centralized feedback analytics.

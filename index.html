@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpportunityAI — Анализ локального рынка и возможностей бизнеса на базе реальных геоданных</title>
+  <title>OpportunityAI — Карта и анализ рынка бизнеса в Алматы</title>
   <meta name="description"
-    content="Аналитическая платформа поддержки решений для малого бизнеса в Алматы на основе официальных данных Бюро национальной статистики РК, OpenStreetMap и Google Maps Platform.">
-  <meta name="theme-color" content="#090d16">
+    content="Интерактивная карта 8 районов Алматы, 4 232 организаций и оценка потенциала локации для бизнеса на данных БНС РК и Google Places.">
+  <meta name="theme-color" content="#111317" id="meta-theme-color">
 
   <!-- Open Graph / Telegram / WhatsApp preview -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://bzndhejnd-create.github.io/SOSASOSA/">
   <meta property="og:title" content="OpportunityAI — Геоаналитика и возможности бизнеса в Алматы">
-  <meta property="og:description" content="Интерактивная карта 8 районов Алматы, 1 188 подтвержденных объектов Google Places и прозрачный скоринг локаций на данных БНС РК.">
+  <meta property="og:description" content="Интерактивная карта 8 районов Алматы, 4 232 подтверждённых компаний и расчёт потенциала локаций.">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="OpportunityAI — Анализ локального рынка Алматы">
-  <meta name="twitter:description" content="Реальные границы 8 районов, 1 188 точек Google Places Platform и математический скоринг ниш.">
+  <meta name="twitter:description" content="Интерактивная карта 8 районов, 4 232 компаний и оценка бизнес-ниш.">
 
-  <!-- Шрифт Inter -->
+  <!-- Шрифты: Plus Jakarta Sans + IBM Plex Sans + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Стили Leaflet для интерактивной карты -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -37,7 +37,7 @@
     <div class="header-inner">
       <a href="#" class="brand-logo">
         <span class="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
             <path d="M18 17V9"></path>
@@ -46,22 +46,28 @@
           </svg>
         </span>
         <span class="brand-name">OpportunityAI</span>
+        <span class="version-badge">v0.2 Beta</span>
       </a>
 
       <nav class="main-nav">
-        <a href="#map-section" class="nav-link active">Геокарта районов</a>
-        <a href="#analyzer-section" class="nav-link">Анализ ниши</a>
-        <a href="#compare-section" class="nav-link">Сравнение районов</a>
-        <a href="#provenance-section" class="nav-link">Происхождение данных</a>
-        <a href="#how-it-works" class="nav-link">Методология</a>
+        <a href="#map-section" class="nav-link active" data-i18n="nav_map">Карта</a>
+        <a href="#analyzer-section" class="nav-link" data-i18n="nav_analyzer">Анализ ниши</a>
+        <a href="#compare-section" class="nav-link" data-i18n="nav_compare">Районы</a>
+        <a href="#methodology-section" class="nav-link" data-i18n="nav_methodology">Как работает анализ</a>
+        <a href="#creator-section" class="nav-link" data-i18n="nav_creator">О создателе</a>
       </nav>
 
       <div class="header-actions">
-        <span class="region-badge">
-          <span class="pulse-dot"></span>
-          Алматы (WGS84)
-        </span>
-        <a href="#analyzer-section" class="btn btn-primary btn-sm">Открыть скоринг</a>
+        <div class="lang-switcher" id="lang-switcher" role="group" aria-label="Выбор языка">
+          <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="kk">KZ</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему оформления" title="Переключить тему">
+          <span id="theme-icon"></span>
+          <span id="theme-label" data-i18n="theme_to_light">Светлая</span>
+        </button>
       </div>
     </div>
   </header>
@@ -71,87 +77,59 @@
     <section class="hero-section">
       <div class="hero-container">
         <div class="hero-content">
-          <div class="hero-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
-            Доказательная геоаналитика для начинающих предпринимателей
-          </div>
-
           <h1 class="hero-title">
-            Поиск возможностей для бизнеса <span class="gradient-text">на проверенных данных</span>.
+            <span data-i18n="hero_title_1">Поиск локации для бизнеса</span> <span class="hero-accent" data-i18n="hero_title_2">в Алматы</span>
           </h1>
 
-          <p class="hero-subtitle">
-            OpportunityAI исключает случайные координаты и фиктивные рейтинги. Платформа сопоставляет реальные
-            границы районов Алматы, подтвержденные организации из OpenStreetMap и демографию Бюро национальной статистики РК.
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Карта действующих компаний по 8 районам города и оценка перспективности ниши на данных демографии, зарплат и конкуренции.
           </p>
 
           <div class="hero-cta-group">
-            <a href="#analyzer-section" class="btn btn-primary btn-lg">
-              <span>Рассчитать скоринг по формуле</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14"></path>
-                <path d="m12 5 7 7-7 7"></path>
-              </svg>
-            </a>
-            <a href="#map-section" class="btn btn-secondary btn-lg">
-              <span>Исследовать реальные границы</span>
-            </a>
+            <a href="#map-section" class="btn btn-primary btn-lg" data-i18n="hero_cta_map">Открыть карту</a>
+            <a href="#analyzer-section" class="btn btn-secondary btn-lg" data-i18n="hero_cta_calc">Оценить нишу</a>
           </div>
 
-          <div class="hero-disclaimer">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              class="disclaimer-icon">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-            <span>
-              <strong>Принцип проверяемости:</strong> Модельная оценка — это ориентир для оценки рисков, а не гарантия прибыли. 
-              Все показатели рассчитываются по документированным формулам без генерации вымышленных данных.
-            </span>
+          <!-- Быстрый сценарий «Попробовать за 60 секунд» без регистрации -->
+          <div class="hero-demo-box">
+            <div class="hero-demo-label" data-i18n="demo_label">Попробовать за 60 секунд (готовые сценарии без регистрации):</div>
+            <div class="hero-demo-presets">
+              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-medeu" data-demo-category="food" data-demo-budget="high" data-demo-exp="experienced" data-i18n="demo_preset_1">Кофейня · Медеу (15–35 млн ₸)</button>
+              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-bostandyk" data-demo-category="tech" data-demo-budget="high" data-demo-exp="serial" data-i18n="demo_preset_2">IT-коворкинг · Бостандык</button>
+              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-almaly" data-demo-category="health" data-demo-budget="medium" data-demo-exp="experienced" data-i18n="demo_preset_3">Медцентр · Алмалы</button>
+            </div>
           </div>
         </div>
 
-        <!-- Виджет аудита данных -->
+        <!-- Краткая сводка по городу -->
         <div class="hero-stats-panel">
           <div class="panel-header">
             <div>
-              <span class="panel-tag">Панель качества геоданных</span>
-              <h3 class="panel-title">г. Алматы: аудит источников</h3>
+              <span class="panel-tag" data-i18n="summary_tag">Сводка данных</span>
+              <h3 class="panel-title" data-i18n="summary_city">г. Алматы</h3>
             </div>
-            <span class="status-live" id="data-status-badge">Google Places Verified</span>
           </div>
 
           <div class="stats-grid">
             <div class="stat-card">
-              <span class="stat-label">Подтвержденных объектов</span>
-              <span class="stat-value text-emerald" id="stat-verified-count">1 188</span>
-              <span class="stat-meta">Google Places API (верифицировано)</span>
+              <span class="stat-label" data-i18n="stat_companies_label">Компаний на карте</span>
+              <span class="stat-value text-emerald" id="stat-verified-count">4 232</span>
+              <span class="stat-meta" data-i18n="stat_companies_meta">действующие точки</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">Административных районов</span>
+              <span class="stat-label" data-i18n="stat_districts_label">Районов города</span>
               <span class="stat-value" id="stat-districts-count">8</span>
-              <span class="stat-meta">Реальные полигоны OpenStreetMap</span>
+              <span class="stat-meta" data-i18n="stat_districts_meta">границы OpenStreetMap</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">Объединено дубликатов</span>
-              <span class="stat-value text-amber" id="stat-duplicates-count">0</span>
-              <span class="stat-meta">Радиус склейки &lt; 35 м</span>
+              <span class="stat-label" data-i18n="stat_pop_label">Население</span>
+              <span class="stat-value text-indigo" data-i18n="stat_pop_val">2.28 млн</span>
+              <span class="stat-meta" data-i18n="stat_pop_meta">данные БНС РК</span>
             </div>
             <div class="stat-card">
-              <span class="stat-label">Официальный охват населения</span>
-              <span class="stat-value text-indigo">2.28 млн</span>
-              <span class="stat-meta">Бюро нацстатистики РК</span>
-            </div>
-          </div>
-
-          <div class="quick-insight-box">
-            <div class="insight-icon">🛡️</div>
-            <div class="insight-text" id="audit-system-note">
-              <strong>Статус верификации:</strong> 1 188 реальных объектов загружены через Google Places API и распределены по всем 8 административным районам Алматы по стандарту WGS84 (включая 285 объектов Медеуского района).
+              <span class="stat-label" data-i18n="stat_cats_label">Отраслей бизнеса</span>
+              <span class="stat-value">9</span>
+              <span class="stat-meta" data-i18n="stat_cats_meta">категорий для анализа</span>
             </div>
           </div>
         </div>
@@ -163,20 +141,20 @@
       <div class="section-container">
         <div class="section-header">
           <div>
-            <span class="section-badge">Пространственная аналитика</span>
-            <h2 class="section-title">Карта административных районов и организаций</h2>
-            <p class="section-subtitle">
-              Реальные границы районов из OpenStreetMap и верифицированные точки организаций с привязкой к карточкам 2ГИС.
+            <span class="section-badge" data-i18n="map_badge">Геокарта</span>
+            <h2 class="section-title" data-i18n="map_title">Карта районов и компаний</h2>
+            <p class="section-subtitle" data-i18n="map_subtitle">
+              Выберите район и категорию бизнеса, чтобы оценить плотность конкурентов на карте.
             </p>
           </div>
 
           <!-- Выбор района -->
           <div class="district-selector-wrap">
-            <label for="district-select" class="selector-label">Административный район:</label>
+            <label for="district-select" class="selector-label" data-i18n="district_select_label">Район города:</label>
             <select id="district-select" class="custom-select">
-              <option value="all" selected>🌆 Весь Алматы (Все 8 районов)</option>
+              <option value="all" selected data-i18n="all_almaty">Весь Алматы (8 районов)</option>
               <option value="kz-ala-bostandyk">Бостандыкский район</option>
-              <option value="kz-ala-almaly">Алмалинский район (Центр)</option>
+              <option value="kz-ala-almaly">Алмалинский район</option>
               <option value="kz-ala-medeu">Медеуский район</option>
               <option value="kz-ala-auezov">Ауэзовский район</option>
               <option value="kz-ala-turksib">Турксибский район</option>
@@ -187,55 +165,21 @@
           </div>
         </div>
 
-        <!-- Панель источников и запрос живых точек API -->
-        <div class="live-fetch-bar">
-          <div class="live-fetch-info">
-            <span class="live-indicator"></span>
-            <span id="live-data-label">Картографический слой: <strong>Google Maps (Roadmap)</strong> · База POI верифицирована</span>
+        <!-- Компактная панель над картой -->
+        <div class="map-toolbar">
+          <div class="map-toolbar-info" id="live-data-label">
+            Показано объектов: <strong>4 232</strong>
           </div>
-          <div class="live-fetch-actions">
-            <button id="btn-fetch-live-google" class="btn btn-primary btn-sm" title="Поиск реальных точек через Google Places Platform">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>Google Places API</span>
-            </button>
-            <button id="btn-fetch-live-osm" class="btn btn-secondary btn-sm" title="Загрузка реальных объектов из OpenStreetMap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-              </svg>
-              <span>Overpass API</span>
-            </button>
-            <button id="btn-open-add-modal" class="btn btn-secondary btn-sm" title="Добавить организацию вручную или кликом на карте">
+          <div class="map-toolbar-actions">
+            <button id="btn-open-add-modal" class="btn btn-secondary btn-sm">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
-              <span>+ Добавить точку</span>
+              <span data-i18n="btn_add_point">Добавить точку</span>
             </button>
-            <button id="btn-open-import-modal" class="btn btn-secondary btn-sm" title="Импорт списка организаций из CSV или JSON">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Импорт</span>
-            </button>
-            <button id="btn-export-places" class="btn btn-secondary btn-sm" title="Экспорт текущих точек в JSON">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <span>Экспорт</span>
-            </button>
-            <button id="btn-clear-places" class="btn btn-secondary btn-sm" title="Очистить все добавленные точки" style="color: #ef4444;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              <span>Сброс</span>
+            <button id="btn-clear-places" class="btn btn-secondary btn-sm" style="display: none; color: var(--signal-low);" data-i18n="btn_clear_custom">
+              Сбросить свои точки
             </button>
           </div>
         </div>
@@ -244,72 +188,73 @@
         <div class="category-filters-scroll">
           <div class="category-filters" id="category-filters">
             <button class="pill-btn active" data-category="all">Все категории</button>
-            <button class="pill-btn" data-category="food">☕ Общепит и кофейни</button>
-            <button class="pill-btn" data-category="education">🎓 Образование и курсы</button>
-            <button class="pill-btn" data-category="retail">🛍️ Ритейл и магазины</button>
-            <button class="pill-btn" data-category="health">💊 Медицина и здоровье</button>
-            <button class="pill-btn" data-category="tech">💻 IT и коворкинги</button>
-            <button class="pill-btn" data-category="services">✂️ Услуги и красота</button>
-            <button class="pill-btn" data-category="repair">🔧 Ремонт и сервис</button>
-            <button class="pill-btn" data-category="tourism">🏔️ Туризм и гостиницы</button>
-            <button class="pill-btn" data-category="finance">📈 Финансы и консалтинг</button>
+            <button class="pill-btn" data-category="food">Общепит и кофейни</button>
+            <button class="pill-btn" data-category="education">Образование и курсы</button>
+            <button class="pill-btn" data-category="retail">Ритейл и магазины</button>
+            <button class="pill-btn" data-category="health">Медицина и аптеки</button>
+            <button class="pill-btn" data-category="tech">IT и коворкинги</button>
+            <button class="pill-btn" data-category="services">Услуги и красота</button>
+            <button class="pill-btn" data-category="repair">Ремонт и автосервис</button>
+            <button class="pill-btn" data-category="tourism">Туризм и гостиницы</button>
+            <button class="pill-btn" data-category="finance">Финансы и банки</button>
           </div>
         </div>
 
         <!-- Контейнер карты -->
         <div class="map-wrapper">
+          <div id="map-skeleton" class="map-skeleton" aria-hidden="true">
+            <div class="skeleton-bar" style="width: 220px;"></div>
+            <div class="skeleton-bar" style="width: 150px;"></div>
+          </div>
           <div id="map" class="interactive-map"></div>
 
           <!-- Информационный баннер района над картой -->
           <div id="map-zone-banner" class="map-zone-banner">
-            <div class="banner-badge badge-high" id="banner-badge">Официальные границы OSM</div>
-            <div class="banner-title" id="banner-title">Бостандыкский район</div>
-            <div class="banner-desc" id="banner-desc">Население: 361 500 чел. Площадь: 99.4 км² (урб. 38.5 км²). Плотность: 9 389 чел/км².</div>
+            <div class="banner-badge badge-high" id="banner-badge">Весь город</div>
+            <div class="banner-title" id="banner-title">г. Алматы (8 районов)</div>
+            <div class="banner-desc" id="banner-desc">Нажмите на район на карте или выберите его из списка.</div>
           </div>
         </div>
 
-        <!-- Легенда карты и параметры -->
+        <!-- Легенда карты -->
         <div class="map-footer-bar">
           <div class="map-legend">
             <span class="legend-item">
               <span class="legend-color legend-boundary"></span>
-              <strong>Границы района</strong> (OpenStreetMap Relation WGS84)
+              <span data-i18n="legend_boundary">Границы района</span>
             </span>
             <span class="legend-item">
               <span class="legend-color legend-verified"></span>
-              <strong>Верифицированная организация</strong> (OSM / Google Maps)
+              <span data-i18n="legend_company">Действующая компания</span>
             </span>
-          </div>
-
-          <div class="map-source-tag">
-            Картографическая основа: <strong>Google Maps Platform</strong> (резерв: OpenStreetMap / CartoDB)
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Секция калькулятора ниши (Анализ возможности) -->
+    <!-- Секция калькулятора ниши -->
     <section id="analyzer-section" class="analyzer-section">
       <div class="section-container">
         <div class="section-header text-center">
-          <span class="section-badge">Математический скоринг</span>
-          <h2 class="section-title">Расчет потенциала локации без фиктивных оценок</h2>
-          <p class="section-subtitle max-w-2xl mx-auto">
-            Оценка строится на соотношении фактической плотности конкурентов целевой ниши, официальной плотности населения
-            района и средних доходов по данным государственной статистики.
-          </p>
+          <div class="mx-auto">
+            <span class="section-badge" data-i18n="calc_badge">Оценка локации</span>
+            <h2 class="section-title" data-i18n="calc_title">Калькулятор потенциала ниши</h2>
+            <p class="section-subtitle max-w-2xl mx-auto" data-i18n="calc_subtitle">
+              Укажите район, направление бизнеса, бюджет и опыт — модель рассчитает конкуренцию, спрос, плюсы, минусы и рекомендации.
+            </p>
+          </div>
         </div>
 
         <div class="analyzer-grid">
           <!-- Форма ввода данных -->
           <div class="analyzer-form-card">
-            <h3 class="card-heading">Параметры оцениваемого проекта</h3>
+            <h3 class="card-heading" data-i18n="calc_params_title">Параметры проекта</h3>
 
             <div class="form-group">
-              <label for="calc-district" class="form-label">Административный район Алматы</label>
+              <label for="calc-district" class="form-label" data-i18n="calc_district_label">Район Алматы</label>
               <select id="calc-district" class="form-input">
                 <option value="kz-ala-alatau">Алатауский район</option>
-                <option value="kz-ala-almaly">Алмалинский район (Центр)</option>
+                <option value="kz-ala-almaly">Алмалинский район</option>
                 <option value="kz-ala-auezov">Ауэзовский район</option>
                 <option value="kz-ala-bostandyk" selected>Бостандыкский район</option>
                 <option value="kz-ala-zhetysu">Жетысуский район</option>
@@ -320,48 +265,43 @@
             </div>
 
             <div class="form-group">
-              <label for="calc-category" class="form-label">Категория бизнеса</label>
+              <label for="calc-category" class="form-label" data-i18n="calc_category_label">Категория бизнеса</label>
               <select id="calc-category" class="form-input">
                 <option value="food">Общепит и кофейни</option>
-                <option value="education">Образовательные центры и языковые школы</option>
-                <option value="tech">IT-офисы и коворкинги</option>
-                <option value="health">Медицинские центры и аптеки</option>
-                <option value="retail">Розничная торговля</option>
-                <option value="repair">Сервисные центры и ремонт</option>
-                <option value="services">Бытовые услуги и салоны красоты</option>
+                <option value="education">Образование и курсы</option>
+                <option value="tech">IT и коворкинги</option>
+                <option value="health">Медицина и аптеки</option>
+                <option value="retail">Ритейл и магазины</option>
+                <option value="repair">Ремонт и автосервис</option>
+                <option value="services">Услуги и красота</option>
                 <option value="tourism">Туризм и гостиницы</option>
-                <option value="finance">Финансовые услуги</option>
+                <option value="finance">Финансы и банки</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="calc-budget" class="form-label">Стартовый бюджет</label>
+              <label for="calc-budget" class="form-label" data-i18n="calc_budget_label">Стартовый бюджет</label>
               <select id="calc-budget" class="form-input">
-                <option value="low">До 5 млн ₸ (Микро-бизнес с риском недофинансирования)</option>
-                <option value="medium" selected>5 – 15 млн ₸ (Стандартный старт)</option>
-                <option value="high">15 – 35 млн ₸ (Масштабный проект)</option>
-                <option value="enterprise">35+ млн ₸ (Сетевой запуск / франшиза)</option>
+                <option value="low" data-i18n="budget_low">До 5 млн ₸</option>
+                <option value="medium" selected data-i18n="budget_medium">5 – 15 млн ₸</option>
+                <option value="high" data-i18n="budget_high">15 – 35 млн ₸</option>
+                <option value="enterprise" data-i18n="budget_enterprise">35+ млн ₸</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="calc-experience" class="form-label">Опыт основателя</label>
+              <label for="calc-experience" class="form-label" data-i18n="calc_exp_label">Опыт основателя</label>
               <select id="calc-experience" class="form-input">
-                <option value="beginner">Первый опыт (новичок)</option>
-                <option value="experienced" selected>Есть опыт управления или работы в отрасли</option>
-                <option value="serial">Серийный предприниматель</option>
+                <option value="beginner" data-i18n="exp_beginner">Первый опыт</option>
+                <option value="experienced" selected data-i18n="exp_experienced">Есть опыт в управлении или отрасли</option>
+                <option value="serial" data-i18n="exp_serial">Серийный предприниматель</option>
               </select>
             </div>
 
-            <button id="calculate-btn" class="btn btn-primary btn-block">
-              <span>Рассчитать по математической модели</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
+            <button id="calculate-btn" class="btn btn-primary btn-block" data-i18n="calc_btn">Рассчитать оценку</button>
           </div>
 
-          <!-- Результаты скоринга -->
+          <!-- Результаты скоринга + текстовый анализ -->
           <div class="analyzer-result-card" id="results-panel">
             <div class="result-header">
               <div>
@@ -377,158 +317,158 @@
             <!-- Метрики -->
             <div class="metrics-row">
               <div class="metric-box">
-                <span class="metric-title">Плотность конкурентов</span>
-                <span class="metric-val text-emerald" id="res-competition">0.08 / км²</span>
-                <span class="metric-hint" id="res-comp-hint">3 точки в базе района</span>
+                <span class="metric-title" data-i18n="metric_comp">Плотность конкурентов</span>
+                <span class="metric-val text-emerald" id="res-competition">—</span>
+                <span class="metric-hint" id="res-comp-hint">—</span>
               </div>
               <div class="metric-box">
-                <span class="metric-title">На 1 000 жителей</span>
-                <span class="metric-val text-indigo" id="res-per-thousand">0.008</span>
-                <span class="metric-hint">БНС РК: 361 500 чел</span>
+                <span class="metric-title" data-i18n="metric_per_1k">На 1 000 жителей</span>
+                <span class="metric-val text-indigo" id="res-per-thousand">—</span>
+                <span class="metric-hint" data-i18n="metric_per_1k_hint">по населению района</span>
               </div>
               <div class="metric-box">
-                <span class="metric-title">Срок окупаемости</span>
-                <span class="metric-val text-emerald" id="res-payback">10 – 16 мес.</span>
-                <span class="metric-hint">модельная оценка</span>
-              </div>
-              <div class="metric-box">
-                <span class="metric-title">Достоверность данных</span>
-                <span class="metric-val text-amber" id="res-confidence">82%</span>
-                <span class="metric-hint">проверено по OSM</span>
+                <span class="metric-title" data-i18n="metric_payback">Окупаемость</span>
+                <span class="metric-val text-emerald" id="res-payback">—</span>
+                <span class="metric-hint" data-i18n="metric_payback_hint">ориентировочный срок</span>
               </div>
             </div>
 
-            <!-- Факторная декомпозиция (Factor Attribution) -->
+            <!-- Факторы -->
             <div class="factor-breakdown-card">
-              <h4 class="factor-heading">Факторная декомпозиция итогового балла:</h4>
+              <h4 class="factor-heading" data-i18n="factors_heading">Вклад факторов в оценку</h4>
               <div class="factor-bars">
                 <div class="factor-item">
                   <div class="factor-label-row">
-                    <span>Плотность населения и спрос (S_dem)</span>
-                    <strong id="factor-dem-val">+24</strong>
+                    <span data-i18n="factor_dem">Спрос и плотность населения</span>
+                    <strong id="factor-dem-val">+0</strong>
                   </div>
-                  <div class="factor-track"><div class="factor-fill fill-emerald" id="factor-dem-bar" style="width: 75%;"></div></div>
+                  <div class="factor-track"><div class="factor-fill fill-emerald" id="factor-dem-bar" style="width: 0%;"></div></div>
                 </div>
                 <div class="factor-item">
                   <div class="factor-label-row">
-                    <span>Свободная емкость рынка (S_comp)</span>
-                    <strong id="factor-comp-val">+32</strong>
+                    <span data-i18n="factor_comp">Свободная ёмкость рынка</span>
+                    <strong id="factor-comp-val">+0</strong>
                   </div>
-                  <div class="factor-track"><div class="factor-fill fill-indigo" id="factor-comp-bar" style="width: 85%;"></div></div>
+                  <div class="factor-track"><div class="factor-fill fill-indigo" id="factor-comp-bar" style="width: 0%;"></div></div>
                 </div>
                 <div class="factor-item">
                   <div class="factor-label-row">
-                    <span>Инфраструктура и средняя зарплата (S_infra)</span>
-                    <strong id="factor-infra-val">+27</strong>
+                    <span data-i18n="factor_infra">Инфраструктура и доходы</span>
+                    <strong id="factor-infra-val">+0</strong>
                   </div>
-                  <div class="factor-track"><div class="factor-fill fill-cyan" id="factor-infra-bar" style="width: 80%;"></div></div>
+                  <div class="factor-track"><div class="factor-fill fill-cyan" id="factor-infra-bar" style="width: 0%;"></div></div>
                 </div>
                 <div class="factor-item">
                   <div class="factor-label-row">
-                    <span>Штраф за бюджетный/опытный риск (R_exp)</span>
-                    <strong class="text-rose" id="factor-risk-val">-6</strong>
+                    <span data-i18n="factor_risk">Риск бюджета и опыта</span>
+                    <strong class="text-rose" id="factor-risk-val">-0</strong>
                   </div>
-                  <div class="factor-track"><div class="factor-fill fill-rose" id="factor-risk-bar" style="width: 25%;"></div></div>
+                  <div class="factor-track"><div class="factor-fill fill-rose" id="factor-risk-bar" style="width: 0%;"></div></div>
                 </div>
               </div>
             </div>
 
-            <!-- Доказательная база и статус уверенности -->
-            <div class="evidence-block">
-              <div class="confidence-alert-box" id="res-confidence-box">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="16" x2="12" y2="12"></line>
-                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-                <span id="res-confidence-note">
-                  Оценка опирается на официальную демографию БНС РК и подтвержденные объекты OpenStreetMap.
-                </span>
+            <!-- Текстовый анализ, плюсы, минусы и рекомендации -->
+            <div class="insights-card">
+              <div class="insights-block">
+                <div class="insights-block-title" data-i18n="insights_analysis_title">Текстовый анализ</div>
+                <p class="insights-summary-text" id="insights-analysis-text">—</p>
               </div>
 
-              <div class="formula-block">
-                <strong>Формула расчета:</strong>
-                <code id="res-formula">Score = round(100 × [0.25×0.96 + 0.35×0.95 + 0.30×0.91 - 0.10×0.32])</code>
+              <div class="insights-columns">
+                <div class="insights-col">
+                  <div class="insights-col-title pros" data-i18n="insights_pros_title">Плюсы</div>
+                  <ul class="insights-list" id="insights-pros-list"></ul>
+                </div>
+                <div class="insights-col">
+                  <div class="insights-col-title cons" data-i18n="insights_cons_title">Минусы и риски</div>
+                  <ul class="insights-list" id="insights-cons-list"></ul>
+                </div>
+              </div>
+
+              <div class="insights-recs">
+                <div class="insights-block-title" data-i18n="insights_recs_title">Рекомендации</div>
+                <ul class="insights-list" id="insights-recs-list"></ul>
               </div>
             </div>
 
             <div class="result-action">
-              <button class="btn btn-secondary btn-sm" id="btn-show-on-map">
-                <span>Фокусировать карту на выбранном районе</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                  <polyline points="15 3 21 3 21 9"></polyline>
-                  <line x1="10" y1="14" x2="21" y2="3"></line>
-                </svg>
-              </button>
+              <div class="result-action-group">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-share-result" data-i18n="btn_share_result">Поделиться результатом</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-open-feedback" data-i18n="btn_leave_feedback">Оставить отзыв</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-show-on-map" data-i18n="btn_show_on_map">Показать район на карте</button>
             </div>
+            <div class="share-toast" id="share-toast" data-i18n="share_copied">Ссылка с результатом и UTM-меткой скопирована!</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Секция сравнения районов на официальной статистике -->
+    <!-- Секция сравнения районов -->
     <section id="compare-section" class="compare-section">
       <div class="section-container">
         <div class="section-header text-center">
-          <span class="section-badge">Официальные показатели</span>
-          <h2 class="section-title">Сравнение районов г. Алматы (БНС АСПиР РК)</h2>
-          <p class="section-subtitle max-w-2xl mx-auto">
-            Данные Бюро национальной статистики Республики Казахстан за 2024–2025 гг. по численности, плотности и доходам.
-          </p>
+          <div class="mx-auto">
+            <span class="section-badge" data-i18n="cmp_badge">Статистика</span>
+            <h2 class="section-title" data-i18n="cmp_title">Сравнение районов Алматы</h2>
+            <p class="section-subtitle max-w-2xl mx-auto" data-i18n="cmp_subtitle">
+              Население, плотность, средние зарплаты и ориентиры коммерческой аренды по данным БНС РК.
+            </p>
+          </div>
         </div>
 
         <div class="compare-table-wrapper">
           <table class="compare-table">
             <thead>
               <tr>
-                <th>Показатель</th>
-                <th>Алатауский</th>
-                <th>Алмалинский</th>
-                <th>Ауэзовский</th>
-                <th>Бостандыкский</th>
-                <th>Жетысуский</th>
-                <th>Медеуский</th>
-                <th>Наурызбайский</th>
-                <th>Турксибский</th>
+                <th data-i18n="cmp_metric">Показатель</th>
+                <th data-dist-short="kz-ala-alatau">Алатауский</th>
+                <th data-dist-short="kz-ala-almaly">Алмалинский</th>
+                <th data-dist-short="kz-ala-auezov">Ауэзовский</th>
+                <th data-dist-short="kz-ala-bostandyk">Бостандыкский</th>
+                <th data-dist-short="kz-ala-zhetysu">Жетысуский</th>
+                <th data-dist-short="kz-ala-medeu">Медеуский</th>
+                <th data-dist-short="kz-ala-nauryzbay">Наурызбайский</th>
+                <th data-dist-short="kz-ala-turksib">Турксибский</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="compare-table-body">
               <tr>
-                <td><strong>Численность населения (официально)</strong></td>
-                <td>370 000 чел.</td>
-                <td>221 200 чел.</td>
-                <td>312 400 чел.</td>
-                <td>361 500 чел.</td>
-                <td>166 000 чел.</td>
-                <td>224 800 чел.</td>
-                <td>128 200 чел.</td>
-                <td>235 400 чел.</td>
+                <td><strong data-i18n="cmp_pop">Население</strong></td>
+                <td>370 000</td>
+                <td>221 200</td>
+                <td>312 400</td>
+                <td>361 500</td>
+                <td>166 000</td>
+                <td>224 800</td>
+                <td>128 200</td>
+                <td>235 400</td>
               </tr>
               <tr>
-                <td><strong>Площадь (урбанизированная / общая)</strong></td>
-                <td>45.0 / 105.0 км²</td>
-                <td>18.2 / 18.2 км²</td>
-                <td>23.5 / 23.5 км²</td>
-                <td>38.5 / 99.4 км²</td>
-                <td>39.6 / 39.6 км²</td>
-                <td>42.0 / 253.8 км²</td>
-                <td>32.0 / 69.7 км²</td>
-                <td>48.0 / 75.8 км²</td>
+                <td><strong data-i18n="cmp_area">Площадь (урб. / общая)</strong></td>
+                <td>45.0 / 105.0 km²</td>
+                <td>18.2 / 18.2 km²</td>
+                <td>23.5 / 23.5 km²</td>
+                <td>38.5 / 99.4 km²</td>
+                <td>39.6 / 39.6 km²</td>
+                <td>42.0 / 253.8 km²</td>
+                <td>32.0 / 69.7 km²</td>
+                <td>48.0 / 75.8 km²</td>
               </tr>
               <tr>
-                <td><strong>Плотность населения (урб. часть)</strong></td>
-                <td>3 525 чел/км²</td>
-                <td>12 153 чел/км²</td>
-                <td>13 293 чел/км²</td>
-                <td>9 389 чел/км²</td>
-                <td>4 192 чел/км²</td>
-                <td>5 352 чел/км²</td>
-                <td>1 840 чел/км²</td>
-                <td>3 107 чел/км²</td>
+                <td><strong data-i18n="cmp_dens">Плотность населения</strong></td>
+                <td>3 525 /km²</td>
+                <td>12 153 /km²</td>
+                <td>13 293 /km²</td>
+                <td>9 389 /km²</td>
+                <td>4 192 /km²</td>
+                <td>5 352 /km²</td>
+                <td>1 840 /km²</td>
+                <td>3 107 /km²</td>
               </tr>
               <tr>
-                <td><strong>Среднемесячная номинальная зарплата</strong></td>
+                <td><strong data-i18n="cmp_sal">Средняя зарплата</strong></td>
                 <td>345 000 ₸</td>
                 <td>478 000 ₸</td>
                 <td>392 000 ₸</td>
@@ -539,7 +479,7 @@
                 <td>410 000 ₸</td>
               </tr>
               <tr>
-                <td><strong>Ориентир коммерческой аренды (1 м²)</strong></td>
+                <td><strong data-i18n="cmp_rent">Аренда (1 м² в месяц)</strong></td>
                 <td>6 000 – 12 000 ₸</td>
                 <td>16 000 – 28 000 ₸</td>
                 <td>8 000 – 14 000 ₸</td>
@@ -549,237 +489,403 @@
                 <td>7 000 – 13 000 ₸</td>
                 <td>8 500 – 15 000 ₸</td>
               </tr>
-              <tr>
-                <td><strong>Статус проверки данных</strong></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-                <td><span class="badge-high">Подтверждено БНС</span></td>
-              </tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- Секция происхождения данных (Data Provenance & Architecture) -->
-    <section id="provenance-section" class="provenance-section">
-      <div class="section-container">
-        <div class="section-header">
-          <span class="section-badge">Происхождение данных (Data Provenance)</span>
-          <h2 class="section-title">Реестр источников и схема верификации</h2>
-          <p class="section-subtitle">
-            Каждая географическая сущность привязана к проверяемому источнику. Никакие координаты не генерируются случайно.
-          </p>
-        </div>
-
-        <div class="sources-grid">
-          <div class="source-card">
-            <div class="source-header">
-              <span class="source-tag">Границы и картография</span>
-              <span class="badge-high">WGS84 RFC 7946</span>
-            </div>
-            <h3 class="source-name">OpenStreetMap (OSM) Relations</h3>
-            <p class="source-desc">
-              Административные границы всех 8 районов Алматы (Relations: 1990494, 3186851, 3186852, 3186850, 3186854, 3186849, 3824058, 3186855).
-              Координаты [lng, lat], проверка вхождения через алгоритм Ray-Casting.
-            </p>
-            <div class="source-meta">Лицензия: ODbL · Обновление: 2025</div>
-          </div>
-
-          <div class="source-card">
-            <div class="source-header">
-              <span class="source-tag">Организации и POI</span>
-              <span class="badge-high">Live + Verified Cache</span>
-            </div>
-            <h3 class="source-name">Overpass API & Google Places</h3>
-            <p class="source-desc">
-              Реальные точки организаций по тегам amenity, shop, office. Автоматическая дедупликация дубликатов в радиусе 35 м
-              и прямая привязка к карточкам Google Maps.
-            </p>
-            <div class="source-meta">Статус: Live overpass-api.de / локальный верифицированный реестр</div>
-          </div>
-
-          <div class="source-card">
-            <div class="source-header">
-              <span class="source-tag">Демография и доходы</span>
-              <span class="badge-high">Государственная статистика</span>
-            </div>
-            <h3 class="source-name">Бюро нацстатистики РК (stat.gov.kz)</h3>
-            <p class="source-desc">
-              Официальные бюллетени социально-экономического развития г. Алматы: фактическая численность населения районов,
-              площадь и среднемесячные номинальные зарплаты.
-            </p>
-            <div class="source-meta">Источник: stat.gov.kz · Актуальность: 2024–2025 гг.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Секция методологии -->
-    <section id="how-it-works" class="how-it-works-section">
+    <!-- Секция «Как работает анализ» -->
+    <section id="methodology-section" class="methodology-section">
       <div class="section-container">
         <div class="section-header text-center">
-          <span class="section-badge">Прозрачная архитектура</span>
-          <h2 class="section-title">Как работает скоринговая модель OpportunityAI</h2>
-          <p class="section-subtitle max-w-2xl mx-auto">
-            Отказ от черных ящиков: скоринг раскладывается на документированные математические слагаемые.
-          </p>
+          <div class="mx-auto">
+            <span class="section-badge" data-i18n="meth_badge">Методология и доказательства</span>
+            <h2 class="section-title" data-i18n="meth_title">Как работает анализ и чем подтверждены данные</h2>
+            <p class="section-subtitle max-w-2xl mx-auto" data-i18n="meth_subtitle">
+              Итоговый балл рассчитывается по открытой детерминированной формуле. Все показатели можно проверить на реальных числах и первоисточниках.
+            </p>
+          </div>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">01</div>
-            <div class="step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-            </div>
-            <h3 class="step-title">Пространственная фильтрация</h3>
-            <p class="step-desc">
-              Каждая организация проверяется через Ray-Casting PIP на принадлежность полигону выбранного района. 
-              Точки вне города и дубликаты отсеиваются.
+        <div class="methodology-grid">
+          <!-- Левая колонка: формула и живой разбор расчёта -->
+          <div class="method-card">
+            <h3 class="method-card-title" data-i18n="meth_calc_title">Что и как высчитывается</h3>
+            <p class="method-card-sub" data-i18n="meth_calc_sub">
+              Модель использует метод взвешенной оценки (Weighted Sum Model) по четырём нормированным индексам от 0 до 1:
             </p>
+
+            <div class="formula-display">
+              Score = round(100 × (w<sub>dem</sub> · S<sub>dem</sub> + w<sub>comp</sub> · S<sub>comp</sub> + w<sub>infra</sub> · S<sub>infra</sub> − w<sub>risk</sub> · R<sub>exp</sub>))
+            </div>
+
+            <div class="formula-vars-list">
+              <div class="formula-var-item">
+                <div class="formula-var-head">
+                  <span class="formula-var-name" data-i18n="var1_name">1. Спрос населения</span>
+                  <span class="formula-var-code">S_dem = min(1.0, (D / 9000) × 0.9)</span>
+                </div>
+                <p class="formula-var-desc" data-i18n="var1_desc">
+                  Оценивает плотность потенциальных клиентов в урбанизированной части района относительно базовой плотности Алматы (9 000 чел/км²).
+                </p>
+              </div>
+
+              <div class="formula-var-item">
+                <div class="formula-var-head">
+                  <span class="formula-var-name" data-i18n="var2_name">2. Свободная ёмкость рынка</span>
+                  <span class="formula-var-code">S_comp = f(C_1000 / Norm)</span>
+                </div>
+                <p class="formula-var-desc" data-i18n="var2_desc">
+                  Фактическое число компаний выбранной категории внутри полигона района делится на население и сравнивается с отраслевой нормой: при дефиците (≤0.5×) индекс 0.95, в балансе (≤1.0×) — 0.80, при высокой конкуренции (≤1.8×) — 0.55, при перенасыщении — 0.30.
+                </p>
+              </div>
+
+              <div class="formula-var-item">
+                <div class="formula-var-head">
+                  <span class="formula-var-name" data-i18n="var3_name">3. Платежеспособность и трафик</span>
+                  <span class="formula-var-code">S_infra = clamp(0.4, 1.0, (S / 480000) × 0.85)</span>
+                </div>
+                <p class="formula-var-desc" data-i18n="var3_desc">
+                  Учитывает официальную среднемесячную зарплату района относительно среднего уровня по городу (480 000 ₸).
+                </p>
+              </div>
+
+              <div class="formula-var-item">
+                <div class="formula-var-head">
+                  <span class="formula-var-name" data-i18n="var4_name">4. Риск бюджета и опыта</span>
+                  <span class="formula-var-code">R_exp = 0.65 · R_budget + 0.35 · R_exp</span>
+                </div>
+                <p class="formula-var-desc" data-i18n="var4_desc">
+                  Штрафная поправка за недостаток стартового капитала и управленческого опыта, снижающая балл на 1–6 пунктов.
+                </p>
+              </div>
+            </div>
+
+            <div class="live-proof-box">
+              <div class="live-proof-title" id="live-proof-title">Живой расчёт для выбранной ниши:</div>
+              <div class="live-proof-lines" id="live-proof-lines">
+                <div>...</div>
+              </div>
+              <div class="live-proof-result" id="live-proof-result">—</div>
+            </div>
           </div>
 
-          <div class="step-card">
-            <div class="step-num">02</div>
-            <div class="step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-              </svg>
-            </div>
-            <h3 class="step-title">Категориальный скоринг</h3>
-            <p class="step-desc">
-              Для каждой категории бизнеса заданы обоснованные веса (w_dem, w_comp, w_infra, w_risk). 
-              Для детского центра решающим является население, а для кофейни — конкуренция и инфраструктура.
+          <!-- Правая колонка: доказательства авторитетности данных -->
+          <div class="method-card">
+            <h3 class="method-card-title" data-i18n="meth_proof_title">Авторитетность данных и проверка</h3>
+            <p class="method-card-sub" data-i18n="meth_proof_sub">
+              В системе нет вымышленных координат и случайных рейтингов. Каждый источник можно открыть и перепроверить:
             </p>
+
+            <div class="proof-list">
+              <div class="proof-item">
+                <div class="proof-item-header">
+                  <span class="proof-item-title" data-i18n="proof1_title">Бюро нацстатистики АСПиР РК</span>
+                  <span class="proof-item-badge" data-i18n="proof1_badge">Госстатистика</span>
+                </div>
+                <p class="proof-item-desc" data-i18n="proof1_desc">
+                  Численность населения (2.28 млн), урбанизированная площадь и средние зарплаты всех 8 районов взяты из официальных бюллетеней по г. Алматы (2024–2025 гг.).
+                </p>
+                <a href="https://stat.gov.kz" target="_blank" rel="noopener" class="proof-link" data-i18n="proof1_link">Открыть stat.gov.kz →</a>
+              </div>
+
+              <div class="proof-item">
+                <div class="proof-item-header">
+                  <span class="proof-item-title" data-i18n="proof2_title">OpenStreetMap (WGS84 RFC 7946)</span>
+                  <span class="proof-item-badge" data-i18n="proof2_badge">Точные полигоны</span>
+                </div>
+                <p class="proof-item-desc" data-i18n="proof2_desc">
+                  Границы 8 районов загружены из официальных OSM Relations (Медеуский 3072217, Алмалинский 3072807, Бостандыкский 3390291 и др.). Привязка точек к району выполняется точным алгоритмом Ray-Casting Point-in-Polygon и расстоянием Haversine (R = 6 371 км).
+                </p>
+                <a href="https://www.openstreetmap.org/relation/3072217" target="_blank" rel="noopener" class="proof-link" data-i18n="proof2_link">Проверить контур Медеуского района в OSM →</a>
+              </div>
+
+              <div class="proof-item">
+                <div class="proof-item-header">
+                  <span class="proof-item-title" data-i18n="proof3_title">Google Places Platform (4 232 объекта)</span>
+                  <span class="proof-item-badge" data-i18n="proof3_badge">Place ID</span>
+                </div>
+                <p class="proof-item-desc" data-i18n="proof3_desc">
+                  Каждая компания на карте имеет оригинальный Google Place ID, адрес и координаты, очищена от дубликатов (радиус склейки 35 м). В карточке любой точки есть прямая кнопка проверки в Google Maps.
+                </p>
+                <a href="https://www.google.com/maps/place/Medeu+District,+Almaty" target="_blank" rel="noopener" class="proof-link" data-i18n="proof3_link">Проверить в Google Maps →</a>
+              </div>
+
+              <div class="proof-item">
+                <div class="proof-item-header">
+                  <span class="proof-item-title" data-i18n="proof4_title">Открытый код формулы и автотесты</span>
+                  <span class="proof-item-badge" data-i18n="proof4_badge">Воспроизводимость</span>
+                </div>
+                <p class="proof-item-desc" data-i18n="proof4_desc">
+                  Логика расчёта (analytics_engine.js) и набор из 10 автоматических проверок аудита (tests/test_audit.js) полностью открыты. Повторный расчёт при тех же параметрах всегда даёт идентичный результат.
+                </p>
+                <a href="https://github.com/bzndhejnd-create/SOSASOSA/blob/main/analytics_engine.js" target="_blank" rel="noopener" class="proof-link" data-i18n="proof4_link">Посмотреть код формулы на GitHub →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Таблица весов по отраслям -->
+        <div class="weights-table-wrap">
+          <table class="weights-table">
+            <thead>
+              <tr>
+                <th data-i18n="wt_cat">Категория бизнеса</th>
+                <th data-i18n="wt_dem">Вес спроса (w_dem)</th>
+                <th data-i18n="wt_comp">Вес конкуренции (w_comp)</th>
+                <th data-i18n="wt_infra">Вес доходов (w_infra)</th>
+                <th data-i18n="wt_risk">Штраф риска (w_risk)</th>
+                <th data-i18n="wt_norm">Норма точек на 1 000 чел.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong data-cat-label="food">Общепит и кофейни</strong></td><td>0.25</td><td>0.35</td><td>0.30</td><td>0.10</td><td>0.45</td></tr>
+              <tr><td><strong data-cat-label="education">Образование и курсы</strong></td><td>0.45</td><td>0.30</td><td>0.15</td><td>0.10</td><td>0.15</td></tr>
+              <tr><td><strong data-cat-label="health">Медицина и аптеки</strong></td><td>0.50</td><td>0.35</td><td>0.10</td><td>0.05</td><td>0.30</td></tr>
+              <tr><td><strong data-cat-label="retail">Ритейл и магазины</strong></td><td>0.35</td><td>0.35</td><td>0.20</td><td>0.10</td><td>0.50</td></tr>
+              <tr><td><strong data-cat-label="services">Услуги и красота</strong></td><td>0.35</td><td>0.35</td><td>0.20</td><td>0.10</td><td>0.40</td></tr>
+              <tr><td><strong data-cat-label="repair">Ремонт и автосервис</strong></td><td>0.30</td><td>0.35</td><td>0.25</td><td>0.10</td><td>0.20</td></tr>
+              <tr><td><strong data-cat-label="tech">IT и коворкинги</strong></td><td>0.15</td><td>0.25</td><td>0.50</td><td>0.10</td><td>0.08</td></tr>
+              <tr><td><strong data-cat-label="tourism">Туризм и гостиницы</strong></td><td>0.10</td><td>0.30</td><td>0.50</td><td>0.10</td><td>0.10</td></tr>
+              <tr><td><strong data-cat-label="finance">Финансы и банки</strong></td><td>0.20</td><td>0.25</td><td>0.45</td><td>0.10</td><td>0.12</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Business & Unit Economics + Roadmap & Changelog -->
+        <div class="economics-roadmap-grid">
+          <div class="method-card">
+            <h3 class="method-card-title" data-i18n="econ_title">Бизнес-модель и юнит-экономика</h3>
+            <p class="method-card-sub" data-i18n="econ_sub">Оценка себестоимости расчёта и гипотеза монетизации для масштабирования продукта:</p>
+            <ul class="econ-list">
+              <li>
+                <strong data-i18n="econ_1_label">Себестоимость 1 оценки (скоринг + карта):</strong>
+                <span data-i18n="econ_1_val">~$0.0001 (статический CDN + локальный расчёт в браузере)</span>
+                <span class="estimate-tag">[estimate]</span>
+              </li>
+              <li>
+                <strong data-i18n="econ_2_label">Себестоимость 1 AI-запроса (Gemini 2.5 Flash):</strong>
+                <span data-i18n="econ_2_val">~$0.0004 – $0.001 за диалог</span>
+                <span class="estimate-tag">[estimate]</span>
+              </li>
+              <li>
+                <strong data-i18n="econ_3_label">Целевой сегмент:</strong>
+                <span data-i18n="econ_3_val">Начинающие предприниматели МСБ в Алматы и брокеры коммерческой недвижимости</span>
+              </li>
+              <li>
+                <strong data-i18n="econ_4_label">Гипотеза монетизации (Freemium + B2B):</strong>
+                <span data-i18n="econ_4_val">Базовая карта и скоринг — $0; Pro-отчёты и выгрузка PDF/CSV — $5–10/мес; B2B-доступ для агентств — $29/мес</span>
+                <span class="estimate-tag">[estimate]</span>
+              </li>
+            </ul>
           </div>
 
-          <div class="step-card">
-            <div class="step-num">03</div>
-            <div class="step-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
-            <h3 class="step-title">Факторный отчет с ограничениями</h3>
-            <p class="step-desc">
-              Модель выводит точный числовой вклад каждого фактора в итоговый балл и честно сообщает, если выборка в OSM 
-              недостаточна для высокой точности.
-            </p>
+          <div class="method-card">
+            <h3 class="method-card-title" data-i18n="roadmap_title">Roadmap &amp; Changelog (v0.2 Beta)</h3>
+            <p class="method-card-sub" data-i18n="roadmap_sub">Текущий статус продукта и ближайшие шаги развития:</p>
+            <ul class="roadmap-list">
+              <li><span class="roadmap-badge-done">[Done]</span><span data-i18n="rm_done_1">v0.1: Интеграция границ 8 районов OSM, статистики БНС РК и базового скоринга</span></li>
+              <li><span class="roadmap-badge-done">[Done]</span><span data-i18n="rm_done_2">v0.2 Beta: 4 232 компании Google Places, RU/KZ/EN, светлая/тёмная темы, Gemini AI-чат и текстовый анализ</span></li>
+              <li><span class="roadmap-badge-next">[Next]</span><span data-i18n="rm_next_1">v0.3: Экспорт PDF-отчёта по локации для презентации инвесторам и арендодателям</span></li>
+              <li><span class="roadmap-badge-next">[Next]</span><span data-i18n="rm_next_2">v0.4: Слой пешеходного трафика, остановок и арендных ставок по микрорайонам</span></li>
+              <li><span class="roadmap-badge-next">[Next]</span><span data-i18n="rm_next_3">v0.5: Серверный бэкенд (Cloudflare Workers + D1) для сохранения отзывов и общих отчётов</span></li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Секция «О создателе» -->
+    <section id="creator-section" class="creator-section">
+      <div class="section-container">
+        <div class="creator-card">
+          <div class="creator-info">
+            <span class="section-badge" data-i18n="creator_badge">О создателе</span>
+            <h2 class="creator-name" data-i18n="creator_title">Sanza — создатель OpportunityAI</h2>
+            <p class="creator-desc" data-i18n="creator_desc">
+              Платформа создана для предпринимателей Алматы, чтобы быстро и наглядно оценивать конкуренцию на карте и выбирать перспективные районы для запуска бизнеса. Если у вас есть идеи по новым функциям, исправлению данных или сотрудничеству — напишите на почту.
+            </p>
+          </div>
+
+          <div class="creator-contact">
+            <span class="creator-contact-label" data-i18n="creator_contact_label">Для предложений и идей:</span>
+            <a href="mailto:bzndhejnd@gmail.com?subject=%D0%9F%D1%80%D0%B5%D0%B4%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D0%BB%D0%B8%20%D0%B8%D0%B4%D0%B5%D1%8F%20%D0%BF%D0%BE%20OpportunityAI" class="btn btn-primary btn-lg">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span data-i18n="creator_btn">Написать на почту</span>
+            </a>
+            <a href="mailto:bzndhejnd@gmail.com" class="creator-email-text">bzndhejnd@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Модальное окно: Добавить организацию вручную -->
     <div id="modal-add-place" class="modal-overlay" style="display: none;">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 class="modal-title">Добавить бизнес на карту</h3>
+          <h3 class="modal-title" data-i18n="modal_title">Добавить точку на карту</h3>
           <button type="button" class="modal-close-btn" id="btn-close-add-modal">&times;</button>
         </div>
         <form id="form-add-place" class="modal-body">
           <div class="form-group">
-            <label for="new-place-name" class="form-label">Название организации *</label>
-            <input type="text" id="new-place-name" class="form-input" placeholder="Например: Coffee Boom, СТО Автомир" required>
+            <label for="new-place-name" class="form-label" data-i18n="modal_name">Название *</label>
+            <input type="text" id="new-place-name" class="form-input" placeholder="Coffee Shop" required>
           </div>
           <div class="form-group">
-            <label for="new-place-category" class="form-label">Категория бизнеса *</label>
+            <label for="new-place-category" class="form-label" data-i18n="modal_cat">Категория *</label>
             <select id="new-place-category" class="form-input">
-              <option value="food">☕ Общепит и кофейни</option>
-              <option value="education">🎓 Образование и курсы</option>
-              <option value="retail">🛍️ Ритейл и магазины</option>
-              <option value="health">💊 Медицина и аптеки</option>
-              <option value="tech">💻 IT и коворкинги</option>
-              <option value="services">✂️ Услуги и красота</option>
-              <option value="repair">🔧 Ремонт и автосервис</option>
-              <option value="tourism">🏔️ Туризм и гостиницы</option>
-              <option value="finance">📈 Финансы и банки</option>
+              <option value="food">Общепит и кофейни</option>
+              <option value="education">Образование и курсы</option>
+              <option value="retail">Ритейл и магазины</option>
+              <option value="health">Медицина и аптеки</option>
+              <option value="tech">IT и коворкинги</option>
+              <option value="services">Услуги и красота</option>
+              <option value="repair">Ремонт и автосервис</option>
+              <option value="tourism">Туризм и гостиницы</option>
+              <option value="finance">Финансы и банки</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="new-place-address" class="form-label">Адрес в Алматы</label>
-            <input type="text" id="new-place-address" class="form-input" placeholder="Например: проспект Абая, 150">
+            <label for="new-place-address" class="form-label" data-i18n="modal_addr">Адрес в Алматы</label>
+            <input type="text" id="new-place-address" class="form-input" placeholder="Abay Ave 150">
           </div>
-          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+          <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
-              <label for="new-place-lat" class="form-label">Широта (Lat) *</label>
+              <label for="new-place-lat" class="form-label" data-i18n="modal_lat">Широта *</label>
               <input type="number" step="any" id="new-place-lat" class="form-input" placeholder="43.2385" required>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label for="new-place-lng" class="form-label">Долгота (Lng) *</label>
+              <label for="new-place-lng" class="form-label" data-i18n="modal_lng">Долгота *</label>
               <input type="number" step="any" id="new-place-lng" class="form-input" placeholder="76.9185" required>
             </div>
           </div>
-          <div style="margin-bottom: 16px;">
-            <button type="button" id="btn-pick-on-map" class="btn btn-secondary btn-sm" style="width: 100%;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>📍 Указать точку кликом на карте</span>
+          <div style="margin-bottom: 14px;">
+            <button type="button" id="btn-pick-on-map" class="btn btn-secondary btn-sm" style="width: 100%;" data-i18n="modal_pick">
+              Выбрать координаты кликом на карте
             </button>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal">Отмена</button>
-            <button type="submit" class="btn btn-primary btn-sm">Сохранить на карту</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal" data-i18n="modal_cancel">Отмена</button>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="modal_save">Сохранить</button>
           </div>
         </form>
       </div>
     </div>
-
-    <!-- Модальное окно: Импорт организаций (CSV / JSON) -->
-    <div id="modal-import-places" class="modal-overlay" style="display: none;">
+    <!-- Модальное окно: Обратная связь (3 вопроса) -->
+    <div id="modal-feedback" class="modal-overlay" style="display: none;">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 class="modal-title">Импорт организаций (CSV или JSON)</h3>
-          <button type="button" class="modal-close-btn" id="btn-close-import-modal">&times;</button>
+          <h3 class="modal-title" data-i18n="fb_title">Обратная связь (3 вопроса)</h3>
+          <button type="button" class="modal-close-btn" id="btn-close-feedback-modal">&times;</button>
         </div>
-        <div class="modal-body">
+        <form id="form-feedback" class="modal-body">
           <div class="form-group">
-            <label class="form-label">Загрузить файл (.csv или .json):</label>
-            <input type="file" id="file-import-input" accept=".csv,.json" class="form-input" style="padding: 8px;">
-            <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
-              Поддерживаются колонки: <code>name</code> (название), <code>category</code> (категория), <code>lat</code> (широта), <code>lng</code> (долгота), <code>address</code> (адрес).
-            </p>
+            <label for="fb-q1" class="form-label" data-i18n="fb_q1">1. Что сработало лучше всего / было полезно?</label>
+            <input type="text" id="fb-q1" class="form-input" data-i18n-ph="fb_q1_ph" placeholder="Например: наглядная карта конкурентов или расчёт окупаемости" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Или вставьте текст (CSV/JSON):</label>
-            <textarea id="text-import-input" class="form-input" rows="5" placeholder="Название;Категория;Широта;Долгота;Адрес&#10;My Cafe;food;43.2415;76.9450;ул. Абая 10"></textarea>
+            <label for="fb-q2" class="form-label" data-i18n="fb_q2">2. Чего не хватило или что сбило с толку?</label>
+            <input type="text" id="fb-q2" class="form-input" data-i18n-ph="fb_q2_ph" placeholder="Например: хотелось бы видеть стоимость аренды по улицам">
           </div>
-          <div id="import-status-msg" style="font-size: 0.85rem; margin-bottom: 12px; display: none;"></div>
+          <div class="form-group">
+            <span class="form-label" data-i18n="fb_q3">3. Заплатили бы вы за расширенную версию в месяц?</span>
+            <div class="wtp-options">
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$0" checked><span>$0</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$3-5"><span>$3–5</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$10+"><span>$10+</span></label>
+            </div>
+          </div>
+          <div id="feedback-status-msg" class="feedback-status-msg" data-i18n="fb_saved">Спасибо! Отзыв сохранён локально (и готов к экспорту).</div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-import-modal">Отмена</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-do-import">Импортировать на карту</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-feedback" data-i18n="fb_export">Скачать JSON</button>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="fb_submit">Отправить отзыв</button>
           </div>
+        </form>
+      </div>
+    </div>
+    <!-- Модальное окно: Условия использования и политика данных -->
+    <div id="modal-legal" class="modal-overlay" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">Условия использования и обработка данных</h3>
+          <button type="button" class="modal-close-btn" id="btn-close-legal-modal">&times;</button>
+        </div>
+        <div class="modal-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;">
+          <p style="margin-bottom: 10px;">
+            <strong style="color: var(--text-strong);">Условия использования (Terms):</strong> OpportunityAI предоставляет справочную геоаналитику на базе открытых данных OpenStreetMap, БНС РК и Google Places. Оценки носят информационный характер и не являются финансовой или инвестиционной рекомендацией.
+          </p>
+          <p>
+            <strong style="color: var(--text-strong);">Политика данных (Privacy):</strong> Сервис не требует регистрации и не передаёт персональные данные на сторонние серверы. Выбранная тема, язык, пользовательские точки, отзывы и ваш ключ Gemini API хранятся исключительно локально в браузере (localStorage).
+          </p>
         </div>
       </div>
     </div>
   </main>
 
+  <!-- Плавающий чат-бот Gemini AI -->
+  <button type="button" id="ai-chat-fab" class="ai-chat-fab" aria-label="Открыть AI-помощника">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span id="ai-chat-fab-label">AI-помощник</span>
+  </button>
+
+  <div id="ai-chat-drawer" class="ai-chat-drawer" role="dialog" aria-label="Gemini AI помощник">
+    <div class="ai-chat-header">
+      <div>
+        <div class="ai-chat-title" id="ai-chat-title">OpportunityAI · Gemini</div>
+        <div class="ai-chat-status" id="ai-chat-status">Локальный анализ</div>
+      </div>
+      <div class="ai-chat-header-actions">
+        <button type="button" id="ai-key-toggle" class="ai-key-toggle-btn">Ключ Gemini</button>
+        <button type="button" id="ai-chat-close" class="modal-close-btn">&times;</button>
+      </div>
+    </div>
+
+    <div id="ai-key-panel" class="ai-key-panel">
+      <div class="ai-key-row">
+        <input type="password" id="ai-key-input" class="ai-key-input" placeholder="Gemini API Key (AIza...)">
+        <button type="button" id="ai-key-save" class="btn btn-primary btn-sm">Сохранить</button>
+        <button type="button" id="ai-key-clear" class="btn btn-secondary btn-sm">Удалить</button>
+      </div>
+      <div class="ai-key-hint" id="ai-key-hint"></div>
+    </div>
+
+    <div id="ai-chat-messages" class="ai-chat-messages"></div>
+
+    <div id="ai-chat-chips" class="ai-chat-chips">
+      <button type="button" class="ai-chip">Разбери текущий выбор</button>
+      <button type="button" class="ai-chip">Где лучше открыть эту нишу?</button>
+      <button type="button" class="ai-chip">Сравни Медеуский и Бостандыкский</button>
+    </div>
+
+    <form id="ai-chat-form" class="ai-chat-form">
+      <input type="text" id="ai-chat-input" class="ai-chat-input" placeholder="Задайте вопрос..." autocomplete="off">
+      <button type="submit" id="ai-chat-send" class="btn btn-primary btn-sm">Отправить</button>
+    </form>
+  </div>
+
   <!-- Подвал сайта -->
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-info">
-        <div class="footer-brand">OpportunityAI — Evidence-Based Decision Platform</div>
-        <p class="footer-copy">
-          Разработано на основе открытых данных OpenStreetMap, Бюро национальной статистики АСПиР РК и картографии Google Maps Platform.
-          Модельный аналитический инструмент. Не является финансовой или инвестиционной гарантией.
+        <div class="footer-brand">OpportunityAI <span class="version-badge">v0.2 Beta</span></div>
+        <p class="footer-copy" data-i18n="footer_copy">
+          Геоаналитика рынка Алматы на данных OpenStreetMap, БНС РК и Google Places. Носит справочный характер.
         </p>
       </div>
 
       <div class="footer-links">
-        <a href="https://stat.gov.kz" target="_blank" rel="noopener">stat.gov.kz</a>
-        <a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a>
-        <a href="https://www.google.com/maps/place/Almaty" target="_blank" rel="noopener">Google Maps Алматы</a>
-        <a href="https://github.com/bzndhejnd-create/SOSASOSA" target="_blank" rel="noopener">GitHub Репозиторий</a>
+        <a href="mailto:bzndhejnd@gmail.com">bzndhejnd@gmail.com</a>
+        <a href="#methodology-section" data-i18n="nav_methodology">Как работает анализ</a>
+        <a href="#creator-section" data-i18n="nav_creator">О создателе</a>
+        <a href="#" id="btn-footer-feedback" data-i18n="btn_leave_feedback">Оставить отзыв</a>
+        <a href="#" id="btn-open-legal">Условия и данные</a>
+        <a href="https://github.com/bzndhejnd-create/SOSASOSA" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
@@ -788,14 +894,16 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <!-- Google Maps JavaScript API (для Google Places SDK) -->
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDmjT3jiei434ED-mMRdMPECLEtMGm3YRU&libraries=places" async defer></script>
-
   <!-- Модули системы OpportunityAI -->
   <script src="geo_data.js"></script>
   <script src="analytics_engine.js"></script>
   <script src="api_provider.js"></script>
+  <script src="i18n_insights.js"></script>
+  <script src="ai_chat.js"></script>
   <script src="script.js"></script>
+
+  <!-- Cloudflare Web Analytics (uncomment and paste your token from dash.cloudflare.com -> Web Analytics) -->
+  <!-- <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_CLOUDFLARE_ANALYTICS_TOKEN"}'></script> -->
 </body>
 
 </html>
