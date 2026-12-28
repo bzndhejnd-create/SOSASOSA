@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://bzndhejnd-create.github.io/SOSASOSA/sitemap.xml

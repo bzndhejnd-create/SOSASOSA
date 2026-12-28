@@ -4,4 +4,10 @@ functions/
 tests/
 .github/
 .git/
+.gitignore
+.env
+.env.*
+.dev.vars
+.dev.vars.*
 README.md
+opportunity_almaty_shareable.html

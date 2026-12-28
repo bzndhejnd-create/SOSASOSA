@@ -46,11 +46,25 @@
    * @param {number} timeoutMs Таймаут запроса в миллисекундах (по умолчанию 8000)
    */
   async function fetchOsmOrganizations(bbox, category = 'food', timeoutMs = 8000) {
-    const osmTagFilter = OSM_CATEGORY_TAGS[category] || '["amenity"~"cafe|restaurant"]';
+    const minLat = Number(bbox && bbox.minLat);
+    const minLng = Number(bbox && bbox.minLng);
+    const maxLat = Number(bbox && bbox.maxLat);
+    const maxLng = Number(bbox && bbox.maxLng);
+    if (![minLat, minLng, maxLat, maxLng].every(Number.isFinite)) {
+      return {
+        success: false,
+        error: 'Некорректные координаты области поиска (bbox).',
+        data: []
+      };
+    }
+
+    const osmTagFilter = Object.prototype.hasOwnProperty.call(OSM_CATEGORY_TAGS, category)
+      ? OSM_CATEGORY_TAGS[category]
+      : '["amenity"~"cafe|restaurant"]';
     const query = `[out:json][timeout:12];
       (
-        node${osmTagFilter}(${bbox.minLat},${bbox.minLng},${bbox.maxLat},${bbox.maxLng});
-        way${osmTagFilter}(${bbox.minLat},${bbox.minLng},${bbox.maxLat},${bbox.maxLng});
+        node${osmTagFilter}(${minLat},${minLng},${maxLat},${maxLng});
+        way${osmTagFilter}(${minLat},${minLng},${maxLat},${maxLng});
       );
       out center tags 40;`;
 
@@ -162,11 +176,11 @@
   // 3. Интеграция с Google Maps Platform (Google Places API & Geocoding)
   // ==========================================================================
 
-  // Ключ API Google Maps Platform (настроен пользователем)
-  let GOOGLE_MAPS_API_KEY = 'AIzaSyDmjT3jiei434ED-mMRdMPECLEtMGm3YRU';
+  // Ключ API Google Maps Platform не хранится в открытом клиентском коде
+  let GOOGLE_MAPS_API_KEY = '';
 
   function setGoogleMapsApiKey(key) {
-    GOOGLE_MAPS_API_KEY = key;
+    GOOGLE_MAPS_API_KEY = typeof key === 'string' ? key.trim() : '';
   }
 
   // Маппинг категорий бизнеса на поисковые запросы Google Places API
@@ -347,7 +361,6 @@
     fetchOsmOrganizations,
     fetchGooglePlacesOrganizations,
     geocodeAddress,
-    GOOGLE_MAPS_API_KEY,
     GOOGLE_CATEGORY_QUERIES,
     GOOGLE_CATEGORY_TYPES,
     setGoogleMapsApiKey,

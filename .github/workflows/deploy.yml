@@ -25,11 +25,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Prepare public static bundle
+        run: |
+          mkdir -p _site
+          cp index.html style.css script.js ai_chat.js i18n_insights.js analytics_engine.js api_provider.js geo_data.js robots.txt sitemap.xml _site/
+          cp -r assets _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-

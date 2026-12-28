@@ -186,6 +186,87 @@ runTest('Скоринг: Детерминированность и расшиф�
   assert(typeof res1.formulaExplanation === 'string', 'Должна присутствовать расшифровка формулы');
 });
 
+// --------------------------------------------------------------------------
+// 11. Security-аудит: Отсутствие зашитых API-ключей и опасных inline-обработчиков
+// --------------------------------------------------------------------------
+runTest('Безопасность: В коде и бандле нет зашитых ключей AIzaSy и inline onclick', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const rootDir = path.resolve(__dirname, '..');
+  const filesToScan = [
+    'api_provider.js',
+    'ai_chat.js',
+    'script.js',
+    'index.html',
+    'worker.js',
+    'functions/api/gemini.js',
+    'opportunity_almaty_shareable.html'
+  ];
+
+  assert.strictEqual(ApiProvider.GOOGLE_MAPS_API_KEY, undefined, 'GOOGLE_MAPS_API_KEY не должен экспортироваться наружу');
+
+  filesToScan.forEach(rel => {
+    const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(content), `В файле ${rel} обнаружен зашитый Google API ключ (AIza...)`);
+    assert(!/AQ\.[0-9A-Za-z\-_]{30,}/.test(content), `В файле ${rel} обнаружен зашитый Gemini API ключ (AQ....)`);
+    assert(!/\sonclick\s*=/.test(content), `В файле ${rel} обнаружен небезопасный inline onclick`);
+  });
+});
+
+// --------------------------------------------------------------------------
+// 12. SEO и семантика: Единственный H1, иерархия заголовков, мета-теги, robots.txt и sitemap.xml
+// --------------------------------------------------------------------------
+runTest('SEO & Meta: Строго один H1, корректная иерархия H1-H4, canonical, OG/Twitter, JSON-LD, robots.txt и sitemap.xml', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const rootDir = path.resolve(__dirname, '..');
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  const h1Matches = html.match(/<h1\b[^>]*>/gi) || [];
+  assert.strictEqual(h1Matches.length, 1, `На странице должен быть ровно 1 тег <h1>, найдено: ${h1Matches.length}`);
+
+  const headingLevels = (html.match(/<h([1-6])\b/gi) || []).map(tag => Number(tag.slice(2)));
+  assert.strictEqual(headingLevels[0], 1, 'Первым заголовком документа должен быть H1');
+  for (let i = 1; i < headingLevels.length; i++) {
+    assert(
+      headingLevels[i] <= headingLevels[i - 1] + 1,
+      `Пропущен уровень заголовка: H${headingLevels[i - 1]} -> H${headingLevels[i]}`
+    );
+  }
+
+  assert(/<link\s+rel="canonical"\s+href="https:\/\/[^"]+"/i.test(html), 'Отсутствует canonical URL');
+  assert(/property="og:image"\s+content="https:\/\/[^"]+"/i.test(html), 'Отсутствует og:image');
+  assert(/name="twitter:image"\s+content="https:\/\/[^"]+"/i.test(html), 'Отсутствует twitter:image');
+  assert(/type="application\/ld\+json"/i.test(html), 'Отсутствует JSON-LD микроразметка Schema.org');
+  assert(!/href="#"/i.test(html), 'Не должно оставаться пустых ссылок href="#"');
+
+  const imgs = html.match(/<img\b[^>]*>/gi) || [];
+  imgs.forEach(img => {
+    assert(/\balt="[^"]*"/i.test(img), `У тега ${img} отсутствует атрибут alt`);
+    assert(/\bwidth="\d+"/i.test(img) && /\bheight="\d+"/i.test(img), `У тега ${img} отсутствуют размеры width/height`);
+  });
+
+  assert(fs.existsSync(path.join(rootDir, 'robots.txt')), 'Отсутствует robots.txt');
+  assert(fs.existsSync(path.join(rootDir, 'sitemap.xml')), 'Отсутствует sitemap.xml');
+});
+
+// --------------------------------------------------------------------------
+// 13. UI Design System: Анти-вайбкодинг, focus-visible, nowrap кнопок, защита от CLS и скролла
+// --------------------------------------------------------------------------
+runTest('UI-система: Нет градиентов/пульсаций, есть :focus-visible, white-space: nowrap, overflow-x: clip и font-fallback', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const rootDir = path.resolve(__dirname, '..');
+  const css = fs.readFileSync(path.join(rootDir, 'style.css'), 'utf8');
+
+  assert(!/linear-gradient|radial-gradient/i.test(css), 'В style.css не должно быть шаблонных градиентов');
+  assert(!/@keyframes\s+skeletonPulse/i.test(css), 'В style.css не должно быть мигающих/пульсирующих анимаций');
+  assert(/:focus-visible\b/.test(css), 'Должны быть заданы стили :focus-visible');
+  assert(/overflow-x:\s*clip/.test(css), 'Должна быть защита от горизонтального скролла (overflow-x: clip)');
+  assert(/white-space:\s*nowrap/.test(css), 'Должен быть запрет переноса строк в кнопках (white-space: nowrap)');
+  assert(/size-adjust:/.test(css) && /tabular-nums/.test(css), 'Должны быть настроены метрики fallback-шрифтов и tabular-nums против CLS');
+});
+
 console.log('\n================================================================');
 console.log(`🏁 Результаты тестирования: ${passedTests} из ${totalTests} тестов успешно пройдено.`);
 console.log('================================================================');
