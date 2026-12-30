@@ -11,7 +11,12 @@
 
   const GEMINI_KEY_STORAGE = 'opportunity_gemini_key_v1';
   const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-  const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  const GEMINI_FALLBACK_MODELS = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash'
+  ];
 
   const CHAT_I18N = {
     ru: {
@@ -193,34 +198,45 @@ Give clear, structured, actionable advice (analysis, pros, risks, concrete next 
   }
 
   async function askGemini(userMessage, history, ctx, apiKey) {
-    const cleanKey = (apiKey || '').trim();
-    const isVertexExpressKey = cleanKey.startsWith('AQ.');
+    const cleanKey = (apiKey || '').trim().replace(/^["']|["']$/g, '');
+    const endpointsOrder = cleanKey.startsWith('AQ.')
+      ? [
+          (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+          (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`
+        ]
+      : [
+          (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+          (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+        ];
     const contents = buildContents(userMessage, history);
     const sysPrompt = buildSystemPrompt(ctx);
 
     let response = null;
-    for (const candidateModel of GEMINI_FALLBACK_MODELS) {
-      const url = isVertexExpressKey
-        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${candidateModel}:generateContent`
-        : `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent`;
+    outerLoop:
+    for (const buildUrl of endpointsOrder) {
+      for (const candidateModel of GEMINI_FALLBACK_MODELS) {
+        response = await fetch(buildUrl(candidateModel), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': cleanKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 650
+            }
+          })
+        });
 
-      response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': cleanKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: sysPrompt }] },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 650
-          }
-        })
-      });
-
-      if (response.status !== 404) {
+        if (response.ok) {
+          break outerLoop;
+        }
+        if (response.status === 404) {
+          continue;
+        }
         break;
       }
     }

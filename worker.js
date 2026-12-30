@@ -6,7 +6,12 @@
  */
 
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash'
+];
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TURNS = 8;
 const MAX_MSG_CHARS = 1000;
@@ -119,6 +124,38 @@ function isSameOriginRequest(request) {
   if (secFetchSite && secFetchSite !== 'same-origin') return false;
   if (originHeader && originHeader !== reqOrigin) return false;
   return Boolean(originHeader || secFetchSite === 'same-origin');
+}
+
+function normalizeApiKey(rawKey) {
+  if (typeof rawKey !== 'string') return '';
+  let k = rawKey.trim();
+  if (k.startsWith('GEMINI_API_KEY=')) {
+    k = k.slice('GEMINI_API_KEY='.length).trim();
+  }
+  if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) {
+    k = k.slice(1, -1).trim();
+  }
+  return k;
+}
+
+function mapSafeUpstreamError(status, errObj) {
+  const reason = errObj?.details?.[0]?.reason || errObj?.status || '';
+  if (status === 429 || reason === 'RESOURCE_EXHAUSTED') {
+    return 'Превышен лимит запросов Gemini API (HTTP 429). Подождите минуту.';
+  }
+  if (status === 400 && (reason === 'API_KEY_INVALID' || /API key not valid/i.test(errObj?.message || ''))) {
+    return 'Ключ GEMINI_API_KEY отклонен Google как недействительный (API_KEY_INVALID). Создайте новый ключ в aistudio.google.com/apikey и обновите секрет в Cloudflare.';
+  }
+  if (status === 401) {
+    return 'Ключ GEMINI_API_KEY не прошел авторизацию Google (HTTP 401). Создайте стандартный ключ AIza... в Google AI Studio (aistudio.google.com/apikey).';
+  }
+  if (status === 403) {
+    return 'Доступ для ключа запрещен Google (HTTP 403): проверьте ограничения ключа или включите Generative Language API в Google Cloud.';
+  }
+  if (status === 404) {
+    return 'Модель Gemini не найдена для данного типа ключа (HTTP 404).';
+  }
+  return `Ошибка ответа Google Gemini API (HTTP ${status || 502}).`;
 }
 
 function clampNum(val, min, max, decimals = 0) {
@@ -275,45 +312,64 @@ async function handleGeminiApi(request, env) {
   }
 
   const systemPrompt = buildServerSystemPrompt(payload && payload.context);
-  const cleanKey = apiKey.trim();
-  const isVertexExpressKey = cleanKey.startsWith('AQ.');
+  const cleanKey = normalizeApiKey(apiKey);
+  if (!cleanKey) {
+    return jsonResponse({ error: 'AI service is temporarily unavailable.' }, 503);
+  }
+
+  const endpointsOrder = cleanKey.startsWith('AQ.')
+    ? [
+        (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+        (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+      ]
+    : [
+        (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+        (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+      ];
 
   try {
     let upstreamResp = null;
     let data = null;
     let activeModel = GEMINI_MODEL;
 
-    for (const candidateModel of GEMINI_FALLBACK_MODELS) {
-      activeModel = candidateModel;
-      const upstreamUrl = isVertexExpressKey
-        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${candidateModel}:generateContent`
-        : `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent`;
-      upstreamResp = await fetch(upstreamUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': cleanKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 700
-          }
-        })
-      });
+    outerLoop:
+    for (const buildUrl of endpointsOrder) {
+      for (const candidateModel of GEMINI_FALLBACK_MODELS) {
+        activeModel = candidateModel;
+        upstreamResp = await fetch(buildUrl(candidateModel), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': cleanKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 700
+            }
+          })
+        });
 
-      data = await upstreamResp.json().catch(() => null);
-      if (upstreamResp.status !== 404) {
+        data = await upstreamResp.json().catch(() => null);
+        if (upstreamResp.ok) {
+          break outerLoop;
+        }
+        if (upstreamResp.status === 404) {
+          continue;
+        }
         break;
       }
     }
 
     if (!upstreamResp || !upstreamResp.ok) {
-      console.error('Gemini upstream HTTP status:', upstreamResp ? upstreamResp.status : 'none');
-      const status = upstreamResp && upstreamResp.status === 429 ? 429 : 502;
-      return jsonResponse({ error: 'AI assistant is temporarily busy or API key is invalid.' }, status);
+      const st = upstreamResp ? upstreamResp.status : 502;
+      console.error('Gemini upstream HTTP status:', st);
+      return jsonResponse(
+        { error: mapSafeUpstreamError(st, data && data.error) },
+        st === 429 ? 429 : 502
+      );
     }
 
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
