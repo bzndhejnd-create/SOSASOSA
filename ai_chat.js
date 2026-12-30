@@ -10,11 +10,11 @@
 }(typeof self !== 'undefined' ? self : this, function () {
 
   const GEMINI_KEY_STORAGE = 'opportunity_gemini_key_v1';
-  const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  const GEMINI_MODEL = 'gemini-2.5-flash';
   const GEMINI_FALLBACK_MODELS = [
-    'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
     'gemini-2.0-flash'
   ];
 
@@ -201,26 +201,36 @@ Give clear, structured, actionable advice (analysis, pros, risks, concrete next 
     const cleanKey = (apiKey || '').trim().replace(/^["']|["']$/g, '');
     const endpointsOrder = cleanKey.startsWith('AQ.')
       ? [
-          (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
-          (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`
+          (m) => ({
+            url: `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+            headers: { 'Content-Type': 'application/json' }
+          }),
+          (m) => ({
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey }
+          })
         ]
       : [
-          (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
-          (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+          (m) => ({
+            url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey }
+          }),
+          (m) => ({
+            url: `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+            headers: { 'Content-Type': 'application/json' }
+          })
         ];
     const contents = buildContents(userMessage, history);
     const sysPrompt = buildSystemPrompt(ctx);
 
     let response = null;
     outerLoop:
-    for (const buildUrl of endpointsOrder) {
+    for (const buildReq of endpointsOrder) {
       for (const candidateModel of GEMINI_FALLBACK_MODELS) {
-        response = await fetch(buildUrl(candidateModel), {
+        const reqCfg = buildReq(candidateModel);
+        response = await fetch(reqCfg.url, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': cleanKey
-          },
+          headers: reqCfg.headers,
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: sysPrompt }] },
             contents,
@@ -234,10 +244,9 @@ Give clear, structured, actionable advice (analysis, pros, risks, concrete next 
         if (response.ok) {
           break outerLoop;
         }
-        if (response.status === 404) {
-          continue;
+        if (response.status === 401 || response.status === 403 || response.status === 429) {
+          break;
         }
-        break;
       }
     }
 

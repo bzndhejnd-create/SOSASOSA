@@ -5,11 +5,11 @@
  *   same-origin enforcement, and rate limiting
  */
 
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 const GEMINI_FALLBACK_MODELS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
   'gemini-2.0-flash'
 ];
 const MAX_BODY_BYTES = 16 * 1024;
@@ -319,28 +319,30 @@ async function handleGeminiApi(request, env) {
 
   const endpointsOrder = cleanKey.startsWith('AQ.')
     ? [
-        (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
+        (m) => `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
         (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
       ]
     : [
         (m) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`,
-        (m) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
+        (m) => `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`
       ];
 
   try {
     let upstreamResp = null;
     let data = null;
+    let primaryErrorStatus = null;
+    let primaryErrorObj = null;
     let activeModel = GEMINI_MODEL;
 
     outerLoop:
-    for (const buildUrl of endpointsOrder) {
+    for (let epIdx = 0; epIdx < endpointsOrder.length; epIdx++) {
+      const buildUrl = endpointsOrder[epIdx];
       for (const candidateModel of GEMINI_FALLBACK_MODELS) {
         activeModel = candidateModel;
         upstreamResp = await fetch(buildUrl(candidateModel), {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': cleanKey
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -356,18 +358,33 @@ async function handleGeminiApi(request, env) {
         if (upstreamResp.ok) {
           break outerLoop;
         }
-        if (upstreamResp.status === 404) {
-          continue;
+
+        if (epIdx === 0 && primaryErrorStatus === null) {
+          primaryErrorStatus = upstreamResp.status;
+          primaryErrorObj = data && data.error;
         }
-        break;
+
+        const errReason = data?.error?.details?.[0]?.reason || '';
+        const errMsg = data?.error?.message || '';
+        const isKeyOrQuotaErr =
+          upstreamResp.status === 401 ||
+          upstreamResp.status === 403 ||
+          upstreamResp.status === 429 ||
+          errReason === 'API_KEY_INVALID' ||
+          /API key not valid/i.test(errMsg);
+
+        if (isKeyOrQuotaErr) {
+          break;
+        }
       }
     }
 
     if (!upstreamResp || !upstreamResp.ok) {
-      const st = upstreamResp ? upstreamResp.status : 502;
+      const st = primaryErrorStatus || (upstreamResp ? upstreamResp.status : 502);
+      const errDetail = primaryErrorObj || (data && data.error);
       console.error('Gemini upstream HTTP status:', st);
       return jsonResponse(
-        { error: mapSafeUpstreamError(st, data && data.error) },
+        { error: mapSafeUpstreamError(st, errDetail) },
         st === 429 ? 429 : 502
       );
     }
