@@ -371,6 +371,44 @@
     };
   }
 
+  /**
+   * Безопасное экранирование ячейки CSV с защитой от CSV Formula Injection (CWE-1236)
+   */
+  function escapeCsvCell(val) {
+    if (val === null || val === undefined) return '""';
+    if (typeof val === 'number') {
+      return Number.isFinite(val) ? String(val) : '""';
+    }
+    let s = String(val).replace(/\r\n|\r|\n/g, ' ');
+    if (/^[\s\u00A0]*[=+\-@|\t\r]/.test(s)) {
+      s = "'" + s;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  /**
+   * Экспорт списка организаций в CSV (с UTF-8 BOM для корректного открытия кириллицы/казахского в Excel)
+   */
+  function exportPlacesToCsv(places) {
+    const header = ['id', 'name', 'category', 'address', 'latitude', 'longitude', 'source'];
+    const rows = [header.join(',')];
+    if (Array.isArray(places)) {
+      for (const p of places) {
+        if (!p || typeof p !== 'object') continue;
+        rows.push([
+          escapeCsvCell(p.id),
+          escapeCsvCell(p.name),
+          escapeCsvCell(p.category),
+          escapeCsvCell(p.address),
+          escapeCsvCell(p.latitude),
+          escapeCsvCell(p.longitude),
+          escapeCsvCell(p.source)
+        ].join(','));
+      }
+    }
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
   return {
     haversineDistance,
     pointInPolygon,
@@ -378,6 +416,8 @@
     validateCoordinates,
     deduplicatePlaces,
     evaluateOpportunity,
+    escapeCsvCell,
+    exportPlacesToCsv,
     CATEGORY_PROFILES
   };
 }));

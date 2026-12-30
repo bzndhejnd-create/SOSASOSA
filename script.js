@@ -1420,6 +1420,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Экспорт списка конкурентов выбранного района и категории в CSV (v0.3)
+  const btnExportCsv = document.getElementById('btn-export-csv');
+  if (btnExportCsv && typeof Analytics.exportPlacesToCsv === 'function') {
+    btnExportCsv.addEventListener('click', () => {
+      let districtKey = document.getElementById('calc-district')?.value || currentDistrictKey;
+      if (districtKey === 'all') districtKey = 'kz-ala-bostandyk';
+      const categoryKey = document.getElementById('calc-category')?.value || 'food';
+      const competitors = getDistrictPlaces(districtKey, categoryKey);
+      const csvContent = Analytics.exportPlacesToCsv(competitors);
+      const slugDist = String(GeoData.DISTRICTS[districtKey]?.slug || districtKey).replace(/[^a-z0-9_-]/gi, '');
+      const safeCat = String(categoryKey).replace(/[^a-z0-9_-]/gi, '');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `opportunity_almaty_${slugDist || 'district'}_${safeCat || 'all'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      const toastFn = t('csv_exported_toast');
+      if (typeof toastFn === 'function') {
+        showUxToast(toastFn(competitors.length));
+      }
+    });
+  }
+
+  // Печать / сохранение одностраничного PDF-брифа по локации (v0.3)
+  const btnPrintPdf = document.getElementById('btn-print-pdf');
+  if (btnPrintPdf) {
+    btnPrintPdf.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
   const FEEDBACK_STORAGE_KEY = 'opportunity_feedback_v1';
   const modalFeedback = document.getElementById('modal-feedback');
   const btnOpenFeedback = document.getElementById('btn-open-feedback');

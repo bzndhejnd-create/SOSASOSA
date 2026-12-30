@@ -1,0 +1,12 @@
+{
+  "name": "opportunity-almaty",
+  "version": "0.3.0",
+  "private": true,
+  "description": "OpportunityAI — Geospatial Market Intelligence & Location Scoring for Small Businesses in Almaty",
+  "scripts": {
+    "build": "node scripts/build_shareable.mjs",
+    "check": "node --no-warnings scripts/check_code.mjs",
+    "test": "node tests/test_audit.js",
+    "verify": "node --no-warnings scripts/check_code.mjs && node scripts/build_shareable.mjs && node tests/test_audit.js"
+  }
+}

@@ -23,6 +23,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run static checks and audit tests
+        run: |
+          node --no-warnings scripts/check_code.mjs
+          node tests/test_audit.js
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Prepare public static bundle

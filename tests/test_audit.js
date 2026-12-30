@@ -199,6 +199,7 @@ runTest('Безопасность: В коде и бандле нет зашит
     'script.js',
     'index.html',
     'worker.js',
+    'functions/_gemini_core.js',
     'functions/api/gemini.js',
     'opportunity_almaty_shareable.html'
   ];
@@ -283,6 +284,48 @@ runTest('Комплаенс: Легальные тайлы CARTO/OSM, нет map
   assert(!/mt\{s\}\.google\.com\/vt/i.test(scriptJs), 'Неофициальный тайл-сервер mt.google.com должен быть заменен на легальный слой');
   assert(indexHtml.includes('href="#terms"') && indexHtml.includes('href="#privacy"'), 'В интерфейсе должны присутствовать прямые ссылки #terms и #privacy');
   assert(indexHtml.includes('id="btn-clear-all-local-data"'), 'Должна присутствовать кнопка полного удаления локальных данных браузера');
+});
+
+// --------------------------------------------------------------------------
+// 15. Безопасный экспорт CSV (v0.3): UTF-8 BOM и защита от CSV Formula Injection (CWE-1236)
+// --------------------------------------------------------------------------
+runTest('CSV-экспорт: Корректный UTF-8 BOM, экранирование кавычек и защита от CSV Formula Injection', () => {
+  assert.strictEqual(Analytics.escapeCsvCell('=1+1'), '"\'=1+1"', 'Формула с = должна экранироваться апострофом');
+  assert.strictEqual(Analytics.escapeCsvCell('  +cmd|calc'), '"\'  +cmd|calc"', 'Формула с ведущим пробелом и + должна экранироваться');
+  assert.strictEqual(Analytics.escapeCsvCell('@IMPORTXML()'), '"\'@IMPORTXML()"', 'Формула с @ должна экранироваться');
+  assert.strictEqual(Analytics.escapeCsvCell(43.2385), '43.2385', 'Числа должны сериализоваться без искажений');
+  assert.strictEqual(Analytics.escapeCsvCell(-76.9185), '-76.9185', 'Отрицательные числовые координаты не должны искажаться');
+
+  const csv = Analytics.exportPlacesToCsv([
+    {
+      id: 'gmaps_test',
+      name: 'Cafe "Almaty"',
+      category: 'food',
+      address: '=HYPERLINK("http://evil")',
+      latitude: 43.2385,
+      longitude: 76.9185,
+      source: 'Google Places API'
+    }
+  ]);
+
+  assert(csv.startsWith('\uFEFFid,name,category,address,latitude,longitude,source\r\n'), 'CSV должен начинаться с UTF-8 BOM и заголовка');
+  assert(csv.includes('"Cafe ""Almaty"""'), 'Двойные кавычки внутри текста должны удваиваться по RFC 4180');
+  assert(csv.includes('"\'=HYPERLINK(""http://evil"")"'), 'Опасная формула в адресе должна быть обезврежена');
+});
+
+// --------------------------------------------------------------------------
+// 16. Архитектура бэкенда: Единый модуль _gemini_core.js без дублирования логики
+// --------------------------------------------------------------------------
+runTest('Архитектура API: worker.js и functions/api/gemini.js используют общее ядро _gemini_core.js', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const rootDir = path.resolve(__dirname, '..');
+  const workerSrc = fs.readFileSync(path.join(rootDir, 'worker.js'), 'utf8');
+  const pagesSrc = fs.readFileSync(path.join(rootDir, 'functions/api/gemini.js'), 'utf8');
+
+  assert(fs.existsSync(path.join(rootDir, 'functions/_gemini_core.js')), 'Должен существовать общий модуль functions/_gemini_core.js');
+  assert(workerSrc.includes('_gemini_core.js'), 'worker.js должен импортировать _gemini_core.js');
+  assert(pagesSrc.includes('_gemini_core.js'), 'functions/api/gemini.js должен импортировать _gemini_core.js');
 });
 
 console.log('\n================================================================');

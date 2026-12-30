@@ -2651,3 +2651,75 @@ button:not(.oppy-hero-strip),
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Печатный макет одностраничного PDF-брифа по локации (@media print)
+   ========================================================================== */
+@media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg-main: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-card: #f8f8f9 !important;
+    --bg-subtle: #fafafa !important;
+    --border-color: #d4d4d8 !important;
+    --border-strong: #a1a1aa !important;
+    --text-strong: #09090b !important;
+    --text-main: #18181b !important;
+    --text-muted: #3f3f46 !important;
+    --text-sub: #52525b !important;
+    --track-bg: #e4e4e7 !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 11pt;
+  }
+
+  .skip-link,
+  .site-header,
+  .hero-section,
+  .map-section,
+  .analyzer-form-card,
+  .result-action,
+  .share-toast,
+  .compare-section,
+  .methodology-section,
+  .creator-section,
+  .footer-links,
+  .ai-chat-fab,
+  .ai-chat-drawer,
+  .modal-overlay,
+  .ux-toast {
+    display: none !important;
+  }
+
+  .analyzer-section {
+    padding-block: 12px !important;
+    border: none !important;
+  }
+
+  .site-footer {
+    padding-block: 12px !important;
+    background: #ffffff !important;
+  }
+
+  .analyzer-grid {
+    grid-template-columns: 1fr !important;
+    margin-top: 12px !important;
+  }
+
+  .analyzer-result-card,
+  .method-card {
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    break-inside: avoid;
+  }
+
+  .factor-fill {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

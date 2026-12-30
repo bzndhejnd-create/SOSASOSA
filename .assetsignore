@@ -1,5 +1,7 @@
 worker.js
 wrangler.jsonc
+package.json
+scripts/
 functions/
 tests/
 .github/

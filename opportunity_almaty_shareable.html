@@ -2741,6 +2741,78 @@ button:not(.oppy-hero-strip),
   }
 }
 
+/* ==========================================================================
+   Печатный макет одностраничного PDF-брифа по локации (@media print)
+   ========================================================================== */
+@media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg-main: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-card: #f8f8f9 !important;
+    --bg-subtle: #fafafa !important;
+    --border-color: #d4d4d8 !important;
+    --border-strong: #a1a1aa !important;
+    --text-strong: #09090b !important;
+    --text-main: #18181b !important;
+    --text-muted: #3f3f46 !important;
+    --text-sub: #52525b !important;
+    --track-bg: #e4e4e7 !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 11pt;
+  }
+
+  .skip-link,
+  .site-header,
+  .hero-section,
+  .map-section,
+  .analyzer-form-card,
+  .result-action,
+  .share-toast,
+  .compare-section,
+  .methodology-section,
+  .creator-section,
+  .footer-links,
+  .ai-chat-fab,
+  .ai-chat-drawer,
+  .modal-overlay,
+  .ux-toast {
+    display: none !important;
+  }
+
+  .analyzer-section {
+    padding-block: 12px !important;
+    border: none !important;
+  }
+
+  .site-footer {
+    padding-block: 12px !important;
+    background: #ffffff !important;
+  }
+
+  .analyzer-grid {
+    grid-template-columns: 1fr !important;
+    margin-top: 12px !important;
+  }
+
+  .analyzer-result-card,
+  .method-card {
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    break-inside: avoid;
+  }
+
+  .factor-fill {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
   </style>
 </head>
 
@@ -3155,6 +3227,8 @@ button:not(.oppy-hero-strip),
             <div class="result-action">
               <div class="result-action-group">
                 <button type="button" class="btn btn-primary btn-sm" id="btn-share-result" data-i18n="btn_share_result">Поделиться результатом</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" data-i18n="btn_export_csv">Скачать CSV</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-print-pdf" data-i18n="btn_print_pdf">PDF-бриф</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-open-feedback" data-i18n="btn_leave_feedback">Оставить отзыв</button>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-show-on-map" data-i18n="btn_show_on_map">Показать район на карте</button>
@@ -71830,6 +71904,44 @@ button:not(.oppy-hero-strip),
     };
   }
 
+  /**
+   * Безопасное экранирование ячейки CSV с защитой от CSV Formula Injection (CWE-1236)
+   */
+  function escapeCsvCell(val) {
+    if (val === null || val === undefined) return '""';
+    if (typeof val === 'number') {
+      return Number.isFinite(val) ? String(val) : '""';
+    }
+    let s = String(val).replace(/\r\n|\r|\n/g, ' ');
+    if (/^[\s\u00A0]*[=+\-@|\t\r]/.test(s)) {
+      s = "'" + s;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  /**
+   * Экспорт списка организаций в CSV (с UTF-8 BOM для корректного открытия кириллицы/казахского в Excel)
+   */
+  function exportPlacesToCsv(places) {
+    const header = ['id', 'name', 'category', 'address', 'latitude', 'longitude', 'source'];
+    const rows = [header.join(',')];
+    if (Array.isArray(places)) {
+      for (const p of places) {
+        if (!p || typeof p !== 'object') continue;
+        rows.push([
+          escapeCsvCell(p.id),
+          escapeCsvCell(p.name),
+          escapeCsvCell(p.category),
+          escapeCsvCell(p.address),
+          escapeCsvCell(p.latitude),
+          escapeCsvCell(p.longitude),
+          escapeCsvCell(p.source)
+        ].join(','));
+      }
+    }
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
   return {
     haversineDistance,
     pointInPolygon,
@@ -71837,6 +71949,8 @@ button:not(.oppy-hero-strip),
     validateCoordinates,
     deduplicatePlaces,
     evaluateOpportunity,
+    escapeCsvCell,
+    exportPlacesToCsv,
     CATEGORY_PROFILES
   };
 }));
@@ -72280,6 +72394,9 @@ button:not(.oppy-hero-strip),
       demo_preset_2: 'IT-коворкинг · Бостандык',
       demo_preset_3: 'Медцентр · Алмалы',
       btn_share_result: 'Поделиться результатом',
+      btn_export_csv: 'Скачать CSV',
+      btn_print_pdf: 'PDF-бриф',
+      csv_exported_toast: (n) => `CSV выгружен: ${n} объектов`,
       btn_leave_feedback: 'Оставить отзыв',
       share_copied: 'Ссылка с результатом и UTM-меткой скопирована!',
       econ_title: 'Бизнес-модель и юнит-экономика',
@@ -72505,6 +72622,9 @@ button:not(.oppy-hero-strip),
       demo_preset_2: 'IT-коворкинг · Бостандық',
       demo_preset_3: 'Медорталық · Алмалы',
       btn_share_result: 'Нәтижемен бөлісу',
+      btn_export_csv: 'CSV жүктеу',
+      btn_print_pdf: 'PDF-есеп',
+      csv_exported_toast: (n) => `CSV жүктелді: ${n} нысан`,
       btn_leave_feedback: 'Пікір қалдыру',
       share_copied: 'Нәтиже мен UTM-белгісі бар сілтеме көшірілді!',
       econ_title: 'Бизнес-модель және юнит-экономика',
@@ -72730,6 +72850,9 @@ button:not(.oppy-hero-strip),
       demo_preset_2: 'IT Coworking · Bostandyk',
       demo_preset_3: 'Medical Clinic · Almaly',
       btn_share_result: 'Share Result',
+      btn_export_csv: 'Export CSV',
+      btn_print_pdf: 'PDF Brief',
+      csv_exported_toast: (n) => `CSV exported: ${n} places`,
       btn_leave_feedback: 'Leave Feedback',
       share_copied: 'Result link with UTM tag copied to clipboard!',
       econ_title: 'Business Model & Unit Economics',
@@ -75121,6 +75244,43 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { shareToast.style.display = 'none'; }, 3500);
       }
       showUxToast(t('share_copied'));
+    });
+  }
+
+  // Экспорт списка конкурентов выбранного района и категории в CSV (v0.3)
+  const btnExportCsv = document.getElementById('btn-export-csv');
+  if (btnExportCsv && typeof Analytics.exportPlacesToCsv === 'function') {
+    btnExportCsv.addEventListener('click', () => {
+      let districtKey = document.getElementById('calc-district')?.value || currentDistrictKey;
+      if (districtKey === 'all') districtKey = 'kz-ala-bostandyk';
+      const categoryKey = document.getElementById('calc-category')?.value || 'food';
+      const competitors = getDistrictPlaces(districtKey, categoryKey);
+      const csvContent = Analytics.exportPlacesToCsv(competitors);
+      const slugDist = String(GeoData.DISTRICTS[districtKey]?.slug || districtKey).replace(/[^a-z0-9_-]/gi, '');
+      const safeCat = String(categoryKey).replace(/[^a-z0-9_-]/gi, '');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `opportunity_almaty_${slugDist || 'district'}_${safeCat || 'all'}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      const toastFn = t('csv_exported_toast');
+      if (typeof toastFn === 'function') {
+        showUxToast(toastFn(competitors.length));
+      }
+    });
+  }
+
+  // Печать / сохранение одностраничного PDF-брифа по локации (v0.3)
+  const btnPrintPdf = document.getElementById('btn-print-pdf');
+  if (btnPrintPdf) {
+    btnPrintPdf.addEventListener('click', () => {
+      window.print();
     });
   }
 
