@@ -19,11 +19,10 @@
   }
 }(typeof self !== 'undefined' ? self : this, function () {
 
-  // Зеркала Overpass API для отказоустойчивости
+  // Публичные зеркала Overpass API для отказоустойчивости
   const OVERPASS_ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter'
   ];
 
   // Маппинг категорий бизнеса на теги OpenStreetMap
@@ -76,8 +75,7 @@
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'User-Agent': 'OpportunityAI-Auditor/1.0 (kz-almaty-geo-audit)'
+            'Content-Type': 'application/x-www-form-urlencoded'
           },
           body: 'data=' + encodeURIComponent(query),
           signal: controller.signal
@@ -140,7 +138,7 @@
    */
   async function geocodeAddress(addressQuery, timeoutMs = 5000) {
     const fullQuery = encodeURIComponent(`${addressQuery}, Алматы, Казахстан`);
-    const url = `https://nominatim.openstreetmap.org/search?q=${fullQuery}&format=json&limit=1&addressdetails=1`;
+    const url = `https://nominatim.openstreetmap.org/search?q=${fullQuery}&format=json&limit=1&addressdetails=1&email=bzndhejnd%40gmail.com`;
 
     try {
       const controller = new AbortController();
@@ -148,7 +146,7 @@
 
       const response = await fetch(url, {
         headers: {
-          'User-Agent': 'OpportunityAI-Auditor/1.0 (info@opportunityai.kz)'
+          'Accept': 'application/json'
         },
         signal: controller.signal
       });

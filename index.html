@@ -781,7 +781,7 @@
               </li>
               <li>
                 <strong data-i18n="econ_4_label">Гипотеза монетизации (Freemium + B2B):</strong>
-                <span data-i18n="econ_4_val">Базовая карта и скоринг — $0; Pro-отчёты и выгрузка PDF/CSV — $5–10/мес; B2B-доступ для агентств — $29/мес</span>
+                <span data-i18n="econ_4_val">Базовая карта и скоринг — 0 ₸ (бесплатно); в разработке: Pro-отчёты (~2 500–5 000 ₸/мес) и B2B-доступ (~14 500 ₸/мес). Оплата и автопродление на сайте сейчас не подключены</span>
                 <span class="estimate-tag">[estimate]</span>
               </li>
             </ul>
@@ -879,6 +879,10 @@
             </button>
           </div>
           <div id="add-place-error" class="form-inline-error" role="alert" style="display: none;"></div>
+          <p class="form-compliance-note">
+            <span data-i18n="form_privacy_note">Точка сохраняется локально в вашем браузере (localStorage). При поиске по адресу запрос отправляется в OpenStreetMap Nominatim.</span>
+            <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+          </p>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal" data-i18n="modal_cancel">Отмена</button>
             <button type="submit" class="btn btn-primary btn-sm" data-i18n="modal_save">Сохранить</button>
@@ -903,12 +907,16 @@
             <input type="text" id="fb-q2" class="form-input" data-i18n-ph="fb_q2_ph" placeholder="Например: хотелось бы видеть стоимость аренды по улицам" maxlength="500">
           </div>
           <div class="form-group">
-            <span class="form-label" data-i18n="fb_q3">3. Заплатили бы вы за расширенную версию в месяц?</span>
+            <span class="form-label" data-i18n="fb_q3">3. Какую сумму в месяц вы считаете справедливой за будущую Pro-версию (опрос спроса)?</span>
             <div class="wtp-options">
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$0" checked><span>$0</span></label>
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$3-5"><span>$3–5</span></label>
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$10+"><span>$10+</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="0_KZT" checked><span data-i18n="fb_wtp_0">0 ₸</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="1500_2500_KZT"><span data-i18n="fb_wtp_mid">1 500–2 500 ₸</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="5000_PLUS_KZT"><span data-i18n="fb_wtp_high">5 000+ ₸</span></label>
             </div>
+            <p class="form-compliance-note" style="margin-top: 8px;">
+              <span data-i18n="fb_disclaimer">Это анонимный исследовательский опрос: выбор варианта не оформляет подписку и не списывает средства. Ответ сохраняется только локально в вашем браузере.</span>
+              <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+            </p>
           </div>
           <div id="feedback-status-msg" class="feedback-status-msg" data-i18n="fb_saved">Спасибо! Отзыв сохранён локально (и готов к экспорту).</div>
           <div class="modal-footer">
@@ -920,18 +928,30 @@
     </div>
     <!-- Модальное окно: Условия использования и политика данных -->
     <div id="modal-legal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-legal-title" style="display: none;">
-      <div class="modal-card">
+      <div class="modal-card modal-card-wide">
         <div class="modal-header">
-          <h2 class="modal-title" id="modal-legal-title">Условия использования и обработка данных</h2>
+          <h2 class="modal-title" id="modal-legal-title" data-i18n="legal_modal_title">Условия использования и политика обработки данных</h2>
           <button type="button" class="modal-close-btn" id="btn-close-legal-modal" aria-label="Закрыть">&times;</button>
         </div>
-        <div class="modal-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;">
-          <p style="margin-bottom: 10px;">
-            <strong style="color: var(--text-strong);">Условия использования (Terms):</strong> OpportunityAI предоставляет справочную геоаналитику на базе открытых данных OpenStreetMap, БНС РК и Google Places. Оценки носят информационный характер и не являются финансовой или инвестиционной рекомендацией.
-          </p>
-          <p>
-            <strong style="color: var(--text-strong);">Политика данных (Privacy):</strong> Сервис не требует регистрации и не передаёт персональные данные на сторонние серверы. Выбранная тема, язык, пользовательские точки и отзывы хранятся локально в браузере (localStorage), а введённый вручную ключ Gemini API — только на время открытой вкладки (sessionStorage).
-          </p>
+        <div class="modal-body legal-modal-body">
+          <div class="legal-meta" data-i18n="legal_updated">Редакция: декабрь 2026 · Оператор: Sanza (г. Алматы, РК · bzndhejnd@gmail.com)</div>
+
+          <div id="legal-terms-section" class="legal-section">
+            <h3 class="legal-sub-title" data-i18n="legal_terms_h">1. Условия использования (Terms of Use)</h3>
+            <p data-i18n="legal_terms_p1">OpportunityAI (v0.2 Beta) — бесплатный справочно-аналитический веб-инструмент. Все расчёты потенциала локаций, окупаемости и ответы ИИ-ассистента носят исключительно информационный характер и не являются финансовой, инвестиционной или юридической консультацией.</p>
+            <p data-i18n="legal_terms_p2">Платные подписки, приём платежей и автопродление в текущей версии не осуществляются. Геоданные используются в соответствии с лицензиями © OpenStreetMap contributors (ODbL), CARTO и открытыми бюллетенями БНС АСПиР РК (stat.gov.kz). Владельцы компаний могут запросить уточнение или удаление сведений об объекте с карты по адресу bzndhejnd@gmail.com.</p>
+          </div>
+
+          <div id="legal-privacy-section" class="legal-section">
+            <h3 class="legal-sub-title" data-i18n="legal_privacy_h">2. Политика данных и сторонние сервисы (Privacy Policy)</h3>
+            <p data-i18n="legal_privacy_p1">Локальное хранение: сервис работает без регистрации аккаунта. Настройки темы, языка, добавленные вами точки и ответы опроса хранятся в localStorage вашего браузера, а введённый вручную ключ Gemini API — только в sessionStorage до закрытия вкладки.</p>
+            <p data-i18n="legal_privacy_p2">Внешние запросы: (а) при загрузке страницы и карты браузер обращается к хостингу Cloudflare / GitHub Pages, тайлам CARTO / OpenStreetMap и статическим CDN шрифтов/Leaflet (передаётся технический IP и User-Agent; на эндпоинте /api/gemini IP используется в оперативной памяти для защиты от флуда без записи в БД); (б) при отправке сообщения в чат текст вопроса и метрики выбранного района передаются в Google Gemini / Vertex AI; (в) при поиске адреса или сверке с OSM запрос отправляется в публичные API OpenStreetMap (Nominatim / Overpass).</p>
+          </div>
+
+          <div class="legal-actions-bar">
+            <button type="button" id="btn-clear-all-local-data" class="btn btn-secondary btn-sm" data-i18n="legal_clear_btn">Удалить все локальные данные браузера</button>
+            <a href="mailto:bzndhejnd@gmail.com" class="inline-legal-link">bzndhejnd@gmail.com</a>
+          </div>
         </div>
       </div>
     </div>
@@ -978,6 +998,10 @@
       <input type="text" id="ai-chat-input" class="ai-chat-input" placeholder="Задайте вопрос..." maxlength="1000" autocomplete="off">
       <button type="submit" id="ai-chat-send" class="btn btn-primary btn-sm">Отправить</button>
     </form>
+    <div class="ai-chat-disclaimer">
+      <span data-i18n="chat_disclaimer">Ответы ИИ справочные и могут содержать неточности. Не вводите персональные данные.</span>
+      <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+    </div>
   </div>
 
   <div id="ux-toast" class="ux-toast" role="status" aria-live="polite"></div>
@@ -997,7 +1021,8 @@
         <a href="#methodology-section" data-i18n="nav_methodology">Как работает анализ</a>
         <a href="#creator-section" data-i18n="nav_creator">О создателе</a>
         <button type="button" id="btn-footer-feedback" class="footer-link-btn" data-i18n="btn_leave_feedback">Оставить отзыв</button>
-        <button type="button" id="btn-open-legal" class="footer-link-btn">Условия и данные</button>
+        <a href="#terms" id="btn-open-terms" class="footer-link-btn" data-open-legal="terms" data-i18n="footer_terms">Условия использования</a>
+        <a href="#privacy" id="btn-open-legal" class="footer-link-btn" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
         <a href="https://github.com/bzndhejnd-create/SOSASOSA" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>

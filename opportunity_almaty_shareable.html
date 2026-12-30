@@ -2412,6 +2412,77 @@ button:not(.oppy-hero-strip),
   overflow-y: auto;
 }
 
+.modal-card-wide {
+  max-width: 560px;
+}
+
+.legal-modal-body {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  line-height: 1.58;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.legal-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-sub);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legal-sub-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.legal-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-color);
+}
+
+.form-compliance-note {
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  line-height: 1.45;
+  margin-bottom: var(--space-2);
+}
+
+.ai-chat-disclaimer {
+  padding: 6px var(--space-3);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+  font-size: 0.7rem;
+  color: var(--text-sub);
+  line-height: 1.38;
+}
+
+.inline-legal-link {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+  margin-left: 4px;
+}
+
+.inline-legal-link:hover {
+  text-decoration-color: var(--text-strong);
+}
+
 .modal-header {
   padding: var(--space-4) var(--space-5);
   display: flex;
@@ -3366,7 +3437,7 @@ button:not(.oppy-hero-strip),
               </li>
               <li>
                 <strong data-i18n="econ_4_label">Гипотеза монетизации (Freemium + B2B):</strong>
-                <span data-i18n="econ_4_val">Базовая карта и скоринг — $0; Pro-отчёты и выгрузка PDF/CSV — $5–10/мес; B2B-доступ для агентств — $29/мес</span>
+                <span data-i18n="econ_4_val">Базовая карта и скоринг — 0 ₸ (бесплатно); в разработке: Pro-отчёты (~2 500–5 000 ₸/мес) и B2B-доступ (~14 500 ₸/мес). Оплата и автопродление на сайте сейчас не подключены</span>
                 <span class="estimate-tag">[estimate]</span>
               </li>
             </ul>
@@ -3464,6 +3535,10 @@ button:not(.oppy-hero-strip),
             </button>
           </div>
           <div id="add-place-error" class="form-inline-error" role="alert" style="display: none;"></div>
+          <p class="form-compliance-note">
+            <span data-i18n="form_privacy_note">Точка сохраняется локально в вашем браузере (localStorage). При поиске по адресу запрос отправляется в OpenStreetMap Nominatim.</span>
+            <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+          </p>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal" data-i18n="modal_cancel">Отмена</button>
             <button type="submit" class="btn btn-primary btn-sm" data-i18n="modal_save">Сохранить</button>
@@ -3488,12 +3563,16 @@ button:not(.oppy-hero-strip),
             <input type="text" id="fb-q2" class="form-input" data-i18n-ph="fb_q2_ph" placeholder="Например: хотелось бы видеть стоимость аренды по улицам" maxlength="500">
           </div>
           <div class="form-group">
-            <span class="form-label" data-i18n="fb_q3">3. Заплатили бы вы за расширенную версию в месяц?</span>
+            <span class="form-label" data-i18n="fb_q3">3. Какую сумму в месяц вы считаете справедливой за будущую Pro-версию (опрос спроса)?</span>
             <div class="wtp-options">
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$0" checked><span>$0</span></label>
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$3-5"><span>$3–5</span></label>
-              <label class="wtp-option"><input type="radio" name="fb-wtp" value="$10+"><span>$10+</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="0_KZT" checked><span data-i18n="fb_wtp_0">0 ₸</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="1500_2500_KZT"><span data-i18n="fb_wtp_mid">1 500–2 500 ₸</span></label>
+              <label class="wtp-option"><input type="radio" name="fb-wtp" value="5000_PLUS_KZT"><span data-i18n="fb_wtp_high">5 000+ ₸</span></label>
             </div>
+            <p class="form-compliance-note" style="margin-top: 8px;">
+              <span data-i18n="fb_disclaimer">Это анонимный исследовательский опрос: выбор варианта не оформляет подписку и не списывает средства. Ответ сохраняется только локально в вашем браузере.</span>
+              <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+            </p>
           </div>
           <div id="feedback-status-msg" class="feedback-status-msg" data-i18n="fb_saved">Спасибо! Отзыв сохранён локально (и готов к экспорту).</div>
           <div class="modal-footer">
@@ -3505,18 +3584,30 @@ button:not(.oppy-hero-strip),
     </div>
     <!-- Модальное окно: Условия использования и политика данных -->
     <div id="modal-legal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-legal-title" style="display: none;">
-      <div class="modal-card">
+      <div class="modal-card modal-card-wide">
         <div class="modal-header">
-          <h2 class="modal-title" id="modal-legal-title">Условия использования и обработка данных</h2>
+          <h2 class="modal-title" id="modal-legal-title" data-i18n="legal_modal_title">Условия использования и политика обработки данных</h2>
           <button type="button" class="modal-close-btn" id="btn-close-legal-modal" aria-label="Закрыть">&times;</button>
         </div>
-        <div class="modal-body" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55;">
-          <p style="margin-bottom: 10px;">
-            <strong style="color: var(--text-strong);">Условия использования (Terms):</strong> OpportunityAI предоставляет справочную геоаналитику на базе открытых данных OpenStreetMap, БНС РК и Google Places. Оценки носят информационный характер и не являются финансовой или инвестиционной рекомендацией.
-          </p>
-          <p>
-            <strong style="color: var(--text-strong);">Политика данных (Privacy):</strong> Сервис не требует регистрации и не передаёт персональные данные на сторонние серверы. Выбранная тема, язык, пользовательские точки и отзывы хранятся локально в браузере (localStorage), а введённый вручную ключ Gemini API — только на время открытой вкладки (sessionStorage).
-          </p>
+        <div class="modal-body legal-modal-body">
+          <div class="legal-meta" data-i18n="legal_updated">Редакция: декабрь 2026 · Оператор: Sanza (г. Алматы, РК · bzndhejnd@gmail.com)</div>
+
+          <div id="legal-terms-section" class="legal-section">
+            <h3 class="legal-sub-title" data-i18n="legal_terms_h">1. Условия использования (Terms of Use)</h3>
+            <p data-i18n="legal_terms_p1">OpportunityAI (v0.2 Beta) — бесплатный справочно-аналитический веб-инструмент. Все расчёты потенциала локаций, окупаемости и ответы ИИ-ассистента носят исключительно информационный характер и не являются финансовой, инвестиционной или юридической консультацией.</p>
+            <p data-i18n="legal_terms_p2">Платные подписки, приём платежей и автопродление в текущей версии не осуществляются. Геоданные используются в соответствии с лицензиями © OpenStreetMap contributors (ODbL), CARTO и открытыми бюллетенями БНС АСПиР РК (stat.gov.kz). Владельцы компаний могут запросить уточнение или удаление сведений об объекте с карты по адресу bzndhejnd@gmail.com.</p>
+          </div>
+
+          <div id="legal-privacy-section" class="legal-section">
+            <h3 class="legal-sub-title" data-i18n="legal_privacy_h">2. Политика данных и сторонние сервисы (Privacy Policy)</h3>
+            <p data-i18n="legal_privacy_p1">Локальное хранение: сервис работает без регистрации аккаунта. Настройки темы, языка, добавленные вами точки и ответы опроса хранятся в localStorage вашего браузера, а введённый вручную ключ Gemini API — только в sessionStorage до закрытия вкладки.</p>
+            <p data-i18n="legal_privacy_p2">Внешние запросы: (а) при загрузке страницы и карты браузер обращается к хостингу Cloudflare / GitHub Pages, тайлам CARTO / OpenStreetMap и статическим CDN шрифтов/Leaflet (передаётся технический IP и User-Agent; на эндпоинте /api/gemini IP используется в оперативной памяти для защиты от флуда без записи в БД); (б) при отправке сообщения в чат текст вопроса и метрики выбранного района передаются в Google Gemini / Vertex AI; (в) при поиске адреса или сверке с OSM запрос отправляется в публичные API OpenStreetMap (Nominatim / Overpass).</p>
+          </div>
+
+          <div class="legal-actions-bar">
+            <button type="button" id="btn-clear-all-local-data" class="btn btn-secondary btn-sm" data-i18n="legal_clear_btn">Удалить все локальные данные браузера</button>
+            <a href="mailto:bzndhejnd@gmail.com" class="inline-legal-link">bzndhejnd@gmail.com</a>
+          </div>
         </div>
       </div>
     </div>
@@ -3563,6 +3654,10 @@ button:not(.oppy-hero-strip),
       <input type="text" id="ai-chat-input" class="ai-chat-input" placeholder="Задайте вопрос..." maxlength="1000" autocomplete="off">
       <button type="submit" id="ai-chat-send" class="btn btn-primary btn-sm">Отправить</button>
     </form>
+    <div class="ai-chat-disclaimer">
+      <span data-i18n="chat_disclaimer">Ответы ИИ справочные и могут содержать неточности. Не вводите персональные данные.</span>
+      <a href="#privacy" class="inline-legal-link" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
+    </div>
   </div>
 
   <div id="ux-toast" class="ux-toast" role="status" aria-live="polite"></div>
@@ -3582,7 +3677,8 @@ button:not(.oppy-hero-strip),
         <a href="#methodology-section" data-i18n="nav_methodology">Как работает анализ</a>
         <a href="#creator-section" data-i18n="nav_creator">О создателе</a>
         <button type="button" id="btn-footer-feedback" class="footer-link-btn" data-i18n="btn_leave_feedback">Оставить отзыв</button>
-        <button type="button" id="btn-open-legal" class="footer-link-btn">Условия и данные</button>
+        <a href="#terms" id="btn-open-terms" class="footer-link-btn" data-open-legal="terms" data-i18n="footer_terms">Условия использования</a>
+        <a href="#privacy" id="btn-open-legal" class="footer-link-btn" data-open-legal="privacy" data-i18n="footer_privacy">Политика данных</a>
         <a href="https://github.com/bzndhejnd-create/SOSASOSA" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
@@ -71769,11 +71865,10 @@ button:not(.oppy-hero-strip),
   }
 }(typeof self !== 'undefined' ? self : this, function () {
 
-  // Зеркала Overpass API для отказоустойчивости
+  // Публичные зеркала Overpass API для отказоустойчивости
   const OVERPASS_ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+    'https://overpass.kumi.systems/api/interpreter'
   ];
 
   // Маппинг категорий бизнеса на теги OpenStreetMap
@@ -71826,8 +71921,7 @@ button:not(.oppy-hero-strip),
         const response = await fetch(endpoint, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'User-Agent': 'OpportunityAI-Auditor/1.0 (kz-almaty-geo-audit)'
+            'Content-Type': 'application/x-www-form-urlencoded'
           },
           body: 'data=' + encodeURIComponent(query),
           signal: controller.signal
@@ -71890,7 +71984,7 @@ button:not(.oppy-hero-strip),
    */
   async function geocodeAddress(addressQuery, timeoutMs = 5000) {
     const fullQuery = encodeURIComponent(`${addressQuery}, Алматы, Казахстан`);
-    const url = `https://nominatim.openstreetmap.org/search?q=${fullQuery}&format=json&limit=1&addressdetails=1`;
+    const url = `https://nominatim.openstreetmap.org/search?q=${fullQuery}&format=json&limit=1&addressdetails=1&email=bzndhejnd%40gmail.com`;
 
     try {
       const controller = new AbortController();
@@ -71898,7 +71992,7 @@ button:not(.oppy-hero-strip),
 
       const response = await fetch(url, {
         headers: {
-          'User-Agent': 'OpportunityAI-Auditor/1.0 (info@opportunityai.kz)'
+          'Accept': 'application/json'
         },
         signal: controller.signal
       });
@@ -72197,7 +72291,7 @@ button:not(.oppy-hero-strip),
       econ_3_label: 'Целевой сегмент:',
       econ_3_val: 'Начинающие предприниматели МСБ в Алматы и брокеры коммерческой недвижимости',
       econ_4_label: 'Гипотеза монетизации (Freemium + B2B):',
-      econ_4_val: 'Базовая карта и скоринг — $0; Pro-отчёты и выгрузка PDF/CSV — $5–10/мес; B2B-доступ для агентств — $29/мес',
+      econ_4_val: 'Базовая карта и скоринг — 0 ₸ (бесплатно); в разработке: Pro-отчёты (~2 500–5 000 ₸/мес) и B2B-доступ (~14 500 ₸/мес). Оплата и автопродление на сайте сейчас не подключены',
       roadmap_title: 'Roadmap & Changelog (v0.2 Beta)',
       roadmap_sub: 'Текущий статус продукта и ближайшие шаги развития:',
       rm_done_1: 'v0.1: Интеграция границ 8 районов OSM, статистики БНС РК и базового скоринга',
@@ -72210,7 +72304,11 @@ button:not(.oppy-hero-strip),
       fb_q1_ph: 'Например: наглядная карта конкурентов или расчёт окупаемости',
       fb_q2: '2. Чего не хватило или что сбило с толку?',
       fb_q2_ph: 'Например: хотелось бы видеть стоимость аренды по улицам',
-      fb_q3: '3. Заплатили бы вы за расширенную версию в месяц?',
+      fb_q3: '3. Какую сумму в месяц вы считаете справедливой за будущую Pro-версию (опрос спроса)?',
+      fb_wtp_0: '0 ₸',
+      fb_wtp_mid: '1 500–2 500 ₸',
+      fb_wtp_high: '5 000+ ₸',
+      fb_disclaimer: 'Это анонимный исследовательский опрос: выбор варианта не оформляет подписку и не списывает средства. Ответ сохраняется только локально в вашем браузере.',
       fb_submit: 'Отправить отзыв',
       fb_export: 'Скачать JSON',
       fb_saved: 'Спасибо! Отзыв сохранён локально (и готов к экспорту).',
@@ -72343,7 +72441,21 @@ button:not(.oppy-hero-strip),
       creator_desc: 'Платформа создана для предпринимателей Алматы, чтобы быстро и наглядно оценивать конкуренцию на карте и выбирать перспективные районы для запуска бизнеса. Если у вас есть идеи по новым функциям, исправлению данных или сотрудничеству — напишите на почту.',
       creator_contact_label: 'Для предложений и идей:',
       creator_btn: 'Написать на почту',
-      footer_copy: 'Геоаналитика рынка Алматы на данных OpenStreetMap, БНС РК и Google Places. Носит справочный характер.',
+      footer_copy: 'Геоаналитика рынка Алматы. Источники: © OpenStreetMap contributors (ODbL), БНС АСПиР РК (stat.gov.kz), CARTO, Google Places. Справочная информация, не является инвестрекомендацией.',
+      footer_terms: 'Условия использования',
+      footer_privacy: 'Политика данных',
+      form_privacy_note: 'Точка сохраняется локально в вашем браузере (localStorage). При поиске по адресу запрос отправляется в OpenStreetMap Nominatim.',
+      chat_disclaimer: 'Ответы ИИ справочные и могут содержать неточности. Не вводите персональные данные.',
+      legal_modal_title: 'Условия использования и политика обработки данных',
+      legal_updated: 'Редакция: декабрь 2026 · Оператор: Sanza (г. Алматы, РК · bzndhejnd@gmail.com)',
+      legal_terms_h: '1. Условия использования (Terms of Use)',
+      legal_terms_p1: 'OpportunityAI (v0.2 Beta) — бесплатный справочно-аналитический веб-инструмент. Все расчёты потенциала локаций, окупаемости и ответы ИИ-ассистента носят исключительно информационный характер и не являются финансовой, инвестиционной или юридической консультацией.',
+      legal_terms_p2: 'Платные подписки, приём платежей и автопродление в текущей версии не осуществляются. Геоданные используются в соответствии с лицензиями © OpenStreetMap contributors (ODbL), CARTO и открытыми бюллетенями БНС АСПиР РК (stat.gov.kz). Владельцы компаний могут запросить уточнение или удаление сведений об объекте с карты по адресу bzndhejnd@gmail.com.',
+      legal_privacy_h: '2. Политика данных и сторонние сервисы (Privacy Policy)',
+      legal_privacy_p1: 'Локальное хранение: сервис работает без регистрации аккаунта. Настройки темы, языка, добавленные вами точки и ответы опроса хранятся в localStorage вашего браузера, а введённый вручную ключ Gemini API — только в sessionStorage до закрытия вкладки.',
+      legal_privacy_p2: 'Внешние запросы: (а) при загрузке страницы и карты браузер обращается к хостингу Cloudflare / GitHub Pages, тайлам CARTO / OpenStreetMap и статическим CDN шрифтов/Leaflet (передаётся технический IP и User-Agent; на эндпоинте /api/gemini IP используется в оперативной памяти для защиты от флуда без записи в БД); (б) при отправке сообщения в чат текст вопроса и метрики выбранного района передаются в Google Gemini / Vertex AI; (в) при поиске адреса или сверке с OSM запрос отправляется в публичные API OpenStreetMap (Nominatim / Overpass).',
+      legal_clear_btn: 'Удалить все локальные данные браузера',
+      legal_cleared_toast: 'Все локальные данные OpportunityAI удалены из браузера',
       modal_title: 'Добавить точку на карту',
       modal_name: 'Название *',
       modal_cat: 'Категория *',
@@ -72404,7 +72516,7 @@ button:not(.oppy-hero-strip),
       econ_3_label: 'Мақсатты сегмент:',
       econ_3_val: 'Алматыдағы жаңа ШОБ кәсіпкерлері мен коммерциялық жылжымайтын мүлік брокерлері',
       econ_4_label: 'Монетизация гипотезасы (Freemium + B2B):',
-      econ_4_val: 'Базалық карта мен скоринг — $0; Pro-есептер мен PDF/CSV — $5–10/ай; агенттіктерге B2B — $29/ай',
+      econ_4_val: 'Базалық карта мен скоринг — 0 ₸ (тегін); әзірленуде: Pro-есептер (~2 500–5 000 ₸/ай) және B2B (~14 500 ₸/ай). Сайтта төлем мен автоұзарту қазір қосылмаған',
       roadmap_title: 'Roadmap & Changelog (v0.2 Beta)',
       roadmap_sub: 'Өнімнің ағымдағы мәртебесі және келесі даму қадамдары:',
       rm_done_1: 'v0.1: OSM 8 аудан шекарасы, ҚР ҰСБ статистикасы және базалық скоринг',
@@ -72417,7 +72529,11 @@ button:not(.oppy-hero-strip),
       fb_q1_ph: 'Мысалы: бәсекелестер картасы немесе өтелу мерзімі',
       fb_q2: '2. Не жетіспеді немесе түсініксіз болды?',
       fb_q2_ph: 'Мысалы: көшелер бойынша жалдау бағасын көргім келеді',
-      fb_q3: '3. Кеңейтілген нұсқа үшін айына қанша төлер едіңіз?',
+      fb_q3: '3. Болашақ Pro-нұсқа үшін айына қандай бағаны әділ деп санайсыз (сұраныс сауалнамасы)?',
+      fb_wtp_0: '0 ₸',
+      fb_wtp_mid: '1 500–2 500 ₸',
+      fb_wtp_high: '5 000+ ₸',
+      fb_disclaimer: 'Бұл анонимді зерттеу сауалнамасы: жауап таңдау жазылымды рәсімдемейді және ақша шешпейді. Деректер тек браузеріңізде сақталады.',
       fb_submit: 'Пікір жіберу',
       fb_export: 'JSON жүктеу',
       fb_saved: 'Рақмет! Пікір жергілікті түрде сақталды.',
@@ -72550,7 +72666,21 @@ button:not(.oppy-hero-strip),
       creator_desc: 'Платформа Алматы кәсіпкерлеріне картадағы бәсекелестікті жылдам әрі көрнекі бағалау және бизнес ашуға тиімді аудандарды таңдау үшін жасалған. Жаңа мүмкіндіктер, деректерді түзету немесе ынтымақтастық бойынша идеяларыңыз болса — поштаға жазыңыз.',
       creator_contact_label: 'Ұсыныстар мен идеялар үшін:',
       creator_btn: 'Поштаға жазу',
-      footer_copy: 'OpenStreetMap, ҚР ҰСБ және Google Places деректеріне негізделген Алматы нарығының геоаналитикасы. Анықтамалық сипатта.',
+      footer_copy: 'Алматы нарығының геоаналитикасы. Дереккөздер: © OpenStreetMap contributors (ODbL), ҚР СЖжРА ҰСБ (stat.gov.kz), CARTO, Google Places. Ақпараттық сипатта, инвестициялық ұсыныс емес.',
+      footer_terms: 'Пайдалану шарттары',
+      footer_privacy: 'Деректер саясаты',
+      form_privacy_note: 'Нүкте тек браузеріңізде (localStorage) сақталады. Мекенжайды іздегенде сұрау OpenStreetMap Nominatim қызметіне жіберіледі.',
+      chat_disclaimer: 'ЖИ жауаптары анықтамалық сипатта. Жеке деректерді енгізбеңіз.',
+      legal_modal_title: 'Пайдалану шарттары және деректерді өңдеу саясаты',
+      legal_updated: 'Редакция: 2026 ж. желтоқсан · Оператор: Sanza (Алматы қ., ҚР · bzndhejnd@gmail.com)',
+      legal_terms_h: '1. Пайдалану шарттары (Terms of Use)',
+      legal_terms_p1: 'OpportunityAI (v0.2 Beta) — тегін анықтамалық-талдамалық веб-құрал. Барлық есептеулер мен ЖИ жауаптары тек ақпараттық сипатта беріледі және қаржылық, инвестициялық немесе заңгерлік кеңес болып табылмайды.',
+      legal_terms_p2: 'Ағымдағы нұсқада ақылы жазылымдар мен автоұзарту жоқ. Геодеректер © OpenStreetMap contributors (ODbL), CARTO лицензияларына және ҚР ҰСБ (stat.gov.kz) ашық деректеріне сәйкес қолданылады. Компания иелері картадағы деректерді түзету немесе өшіру үшін bzndhejnd@gmail.com поштасына жүгіне алады.',
+      legal_privacy_h: '2. Деректер саясаты және сыртқы сервистер (Privacy Policy)',
+      legal_privacy_p1: 'Жергілікті сақтау: сервис тіркелуді талап етпейді. Тақырып, тіл, қосылған нүктелер мен сауалнама жауаптары браузердің localStorage жадында, ал қолмен енгізілген Gemini API кілті тек бет жабылғанша sessionStorage жадында сақталады.',
+      legal_privacy_p2: 'Сыртқы сұраулар: (а) бет пен картаны ашқанда браузер Cloudflare / GitHub Pages хостингіне, CARTO / OpenStreetMap тайлдарына және қаріптер/Leaflet CDN серверлеріне жүгінеді (техникалық IP және User-Agent беріледі; /api/gemini эндпоинтінде IP тек флудтан қорғау үшін жедел жадта қолданылады); (б) чатқа хабарлама жібергенде сұрақ мәтіні мен таңдалған аудан көрсеткіштері Google Gemini / Vertex AI жүйесіне жіберіледі; (в) мекенжай іздегенде немесе OSM жаңартқанда сұрау OpenStreetMap (Nominatim / Overpass) API-ге жіберіледі.',
+      legal_clear_btn: 'Браузердегі барлық жергілікті деректерді өшіру',
+      legal_cleared_toast: 'Браузердегі барлық OpportunityAI деректері өшірілді',
       modal_title: 'Картаға нүкте қосу',
       modal_name: 'Атауы *',
       modal_cat: 'Санаты *',
@@ -72611,7 +72741,7 @@ button:not(.oppy-hero-strip),
       econ_3_label: 'Target segment:',
       econ_3_val: 'First-time SMB founders in Almaty and commercial real-estate brokers',
       econ_4_label: 'Monetization hypothesis (Freemium + B2B):',
-      econ_4_val: 'Core map & scoring — $0; Pro reports & PDF/CSV export — $5–10/mo; B2B agency seats — $29/mo',
+      econ_4_val: 'Core map & scoring — 0 ₸ (free); planned roadmap: Pro briefs (~2,500–5,000 ₸/mo) & B2B seats (~14,500 ₸/mo). Billing & auto-renewal are not active on this site',
       roadmap_title: 'Roadmap & Changelog (v0.2 Beta)',
       roadmap_sub: 'Current shipped milestones and next 3 planned releases:',
       rm_done_1: 'v0.1: 8 OSM district polygons, BNS RK demographics, and deterministic scoring',
@@ -72624,7 +72754,11 @@ button:not(.oppy-hero-strip),
       fb_q1_ph: 'e.g. competitor map density or payback estimate',
       fb_q2: '2. What was missing or confusing?',
       fb_q2_ph: 'e.g. street-level rent breakdown',
-      fb_q3: '3. Would you pay for an extended version per month?',
+      fb_q3: '3. What monthly price in KZT feels fair for a future Pro tier (demand survey)?',
+      fb_wtp_0: '0 ₸',
+      fb_wtp_mid: '1,500–2,500 ₸',
+      fb_wtp_high: '5,000+ ₸',
+      fb_disclaimer: 'Anonymous product research survey only — selecting an option does not start a subscription or charge any payment. Stored locally in your browser.',
       fb_submit: 'Submit Feedback',
       fb_export: 'Export JSON',
       fb_saved: 'Thank you! Feedback saved locally (and ready to export).',
@@ -72757,7 +72891,21 @@ button:not(.oppy-hero-strip),
       creator_desc: 'Built for Almaty entrepreneurs to visually assess local competition and choose promising districts for launching a business. Have feature ideas, data corrections, or collaboration proposals? Send an email.',
       creator_contact_label: 'For suggestions and ideas:',
       creator_btn: 'Send Email',
-      footer_copy: 'Almaty market geoanalytics based on OpenStreetMap, BNS RK, and Google Places. For informational use.',
+      footer_copy: 'Almaty market geoanalytics. Sources: © OpenStreetMap contributors (ODbL), BNS ASPR RK (stat.gov.kz), CARTO, Google Places. Informational only; not investment advice.',
+      footer_terms: 'Terms of Use',
+      footer_privacy: 'Privacy Policy',
+      form_privacy_note: 'Custom pins are stored locally in your browser (localStorage). Address lookup queries OpenStreetMap Nominatim.',
+      chat_disclaimer: 'AI replies are informational and may be inaccurate. Do not enter personal data.',
+      legal_modal_title: 'Terms of Use & Data Privacy Policy',
+      legal_updated: 'Effective: December 2026 · Operator: Sanza (Almaty, Kazakhstan · bzndhejnd@gmail.com)',
+      legal_terms_h: '1. Terms of Use',
+      legal_terms_p1: 'OpportunityAI (v0.2 Beta) is a free informational geoanalytics tool. All niche scores, payback estimates, and AI assistant replies are provided for reference only and do not constitute financial, investment, or legal advice.',
+      legal_terms_p2: 'No paid subscriptions, checkout, or recurring billing are active in the current version. Geodata is used under © OpenStreetMap contributors (ODbL), CARTO attributions, and official BNS RK (stat.gov.kz) publications. Business owners may request correction or removal of a company listing at bzndhejnd@gmail.com.',
+      legal_privacy_h: '2. Privacy Policy & Third-Party Subprocessors',
+      legal_privacy_p1: 'Local Browser Storage: No account sign-up is required. Theme, language, custom map pins, and survey answers are stored in your browser localStorage; an optional user-supplied Gemini API key is kept only in sessionStorage for the active tab.',
+      legal_privacy_p2: 'External Requests: (a) loading the site and map connects to Cloudflare / GitHub Pages hosting, CARTO / OpenStreetMap tile servers, and Google Fonts / unpkg Leaflet CDNs (transmitting standard technical IP and User-Agent; /api/gemini uses IP ephemerally in Worker memory for rate limiting without database logging); (b) sending a message in Oppy chat transmits your prompt text and selected district metrics to Google Gemini / Vertex AI; (c) address search and OSM sync query public OpenStreetMap APIs (Nominatim / Overpass).',
+      legal_clear_btn: 'Clear all local browser data',
+      legal_cleared_toast: 'All local OpportunityAI browser data has been cleared',
       modal_title: 'Add a place to the map',
       modal_name: 'Name *',
       modal_cat: 'Category *',
@@ -73782,30 +73930,30 @@ document.addEventListener('DOMContentLoaded', () => {
     renderer: canvasRenderer
   }).setView([43.2500, 76.9185], 11);
 
-  const googleMapsTileLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    subdomains: ['0', '1', '2', '3'],
-    maxZoom: 20,
+  // Легальный базовый тайловый слой CARTO / OpenStreetMap (ODbL) без неофициального скрейпинга mt.google.com
+  const primaryTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 19,
     minZoom: 2,
     updateWhenIdle: true,
     keepBuffer: 2,
-    attribution: '&copy; Google Maps'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
   });
 
-  const fallbackTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
+  const fallbackTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     updateWhenIdle: true,
     keepBuffer: 2,
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   });
 
-  googleMapsTileLayer.on('tileerror', () => {
+  primaryTileLayer.on('tileerror', () => {
     if (!map.hasLayer(fallbackTileLayer)) {
       fallbackTileLayer.addTo(map);
     }
   });
 
-  googleMapsTileLayer.addTo(map);
+  primaryTileLayer.addTo(map);
 
   let districtGeoJsonLayer = null;
   const markersLayerGroup = L.layerGroup().addTo(map);
@@ -74837,23 +74985,75 @@ document.addEventListener('DOMContentLoaded', () => {
       skeletonHidden = true;
       mapSkeleton.classList.add('is-hidden');
     };
-    googleMapsTileLayer.once('load', hideMapSkeleton);
+    primaryTileLayer.once('load', hideMapSkeleton);
     fallbackTileLayer.once('load', hideMapSkeleton);
     setTimeout(hideMapSkeleton, 900);
   }
 
   const modalLegal = document.getElementById('modal-legal');
-  const btnOpenLegal = document.getElementById('btn-open-legal');
   const btnCloseLegal = document.getElementById('btn-close-legal-modal');
-  if (btnOpenLegal && modalLegal) {
-    btnOpenLegal.addEventListener('click', (e) => {
-      e.preventDefault();
-      modalLegal.style.display = 'flex';
-    });
+  const btnClearAllData = document.getElementById('btn-clear-all-local-data');
+
+  function openLegalModal(section = 'terms') {
+    if (!modalLegal) return;
+    if (modalAdd) modalAdd.style.display = 'none';
+    if (modalFeedback) modalFeedback.style.display = 'none';
+    modalLegal.style.display = 'flex';
+    const targetId = section === 'privacy' ? 'legal-privacy-section' : 'legal-terms-section';
+    const targetEl = document.getElementById(targetId);
+    if (targetEl) {
+      targetEl.scrollIntoView({ block: 'nearest' });
+    }
   }
+
+  document.querySelectorAll('[data-open-legal]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const sec = el.getAttribute('data-open-legal') || 'terms';
+      if (history.replaceState) {
+        history.replaceState(null, '', `#${sec}`);
+      }
+      openLegalModal(sec);
+    });
+  });
+
+  if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
+    openLegalModal(window.location.hash.slice(1));
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
+      openLegalModal(window.location.hash.slice(1));
+    }
+  });
+
   if (btnCloseLegal && modalLegal) {
     btnCloseLegal.addEventListener('click', () => {
       modalLegal.style.display = 'none';
+      if (history.replaceState && (window.location.hash === '#privacy' || window.location.hash === '#terms')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  }
+
+  if (btnClearAllData) {
+    btnClearAllData.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_CUSTOM_KEY);
+        localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+        localStorage.removeItem(THEME_STORAGE_KEY);
+        localStorage.removeItem(LANG_STORAGE_KEY);
+        sessionStorage.removeItem('opportunity_gemini_key_v1');
+      } catch (e) {}
+      activePlaces = [...GeoData.VERIFIED_ORGANIZATIONS];
+      indexAllPlaces();
+      renderMarkers();
+      runScoringCalculation();
+      if (chatController && typeof chatController.updateLanguage === 'function') {
+        chatController.updateLanguage();
+      }
+      if (modalLegal) modalLegal.style.display = 'none';
+      showUxToast(t('legal_cleared_toast'));
     });
   }
 
@@ -74949,13 +75149,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (formFeedback) {
-    const ALLOWED_WTP = new Set(['$0', '$3-5', '$10+']);
+    const ALLOWED_WTP = new Set(['0_KZT', '1500_2500_KZT', '5000_PLUS_KZT', '$0', '$3-5', '$10+']);
     formFeedback.addEventListener('submit', (e) => {
       e.preventDefault();
       const q1 = (document.getElementById('fb-q1')?.value || '').trim().slice(0, 500);
       const q2 = (document.getElementById('fb-q2')?.value || '').trim().slice(0, 500);
-      const rawWtp = document.querySelector('input[name="fb-wtp"]:checked')?.value || '$0';
-      const wtp = ALLOWED_WTP.has(rawWtp) ? rawWtp : '$0';
+      const rawWtp = document.querySelector('input[name="fb-wtp"]:checked')?.value || '0_KZT';
+      const wtp = ALLOWED_WTP.has(rawWtp) ? rawWtp : '0_KZT';
 
       const entry = {
         timestamp: new Date().toISOString(),

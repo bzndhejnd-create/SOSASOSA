@@ -226,30 +226,30 @@ document.addEventListener('DOMContentLoaded', () => {
     renderer: canvasRenderer
   }).setView([43.2500, 76.9185], 11);
 
-  const googleMapsTileLayer = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    subdomains: ['0', '1', '2', '3'],
-    maxZoom: 20,
+  // Легальный базовый тайловый слой CARTO / OpenStreetMap (ODbL) без неофициального скрейпинга mt.google.com
+  const primaryTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 19,
     minZoom: 2,
     updateWhenIdle: true,
     keepBuffer: 2,
-    attribution: '&copy; Google Maps'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
   });
 
-  const fallbackTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
+  const fallbackTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     updateWhenIdle: true,
     keepBuffer: 2,
-    attribution: '&copy; OpenStreetMap &copy; CARTO'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   });
 
-  googleMapsTileLayer.on('tileerror', () => {
+  primaryTileLayer.on('tileerror', () => {
     if (!map.hasLayer(fallbackTileLayer)) {
       fallbackTileLayer.addTo(map);
     }
   });
 
-  googleMapsTileLayer.addTo(map);
+  primaryTileLayer.addTo(map);
 
   let districtGeoJsonLayer = null;
   const markersLayerGroup = L.layerGroup().addTo(map);
@@ -1281,23 +1281,75 @@ document.addEventListener('DOMContentLoaded', () => {
       skeletonHidden = true;
       mapSkeleton.classList.add('is-hidden');
     };
-    googleMapsTileLayer.once('load', hideMapSkeleton);
+    primaryTileLayer.once('load', hideMapSkeleton);
     fallbackTileLayer.once('load', hideMapSkeleton);
     setTimeout(hideMapSkeleton, 900);
   }
 
   const modalLegal = document.getElementById('modal-legal');
-  const btnOpenLegal = document.getElementById('btn-open-legal');
   const btnCloseLegal = document.getElementById('btn-close-legal-modal');
-  if (btnOpenLegal && modalLegal) {
-    btnOpenLegal.addEventListener('click', (e) => {
-      e.preventDefault();
-      modalLegal.style.display = 'flex';
-    });
+  const btnClearAllData = document.getElementById('btn-clear-all-local-data');
+
+  function openLegalModal(section = 'terms') {
+    if (!modalLegal) return;
+    if (modalAdd) modalAdd.style.display = 'none';
+    if (modalFeedback) modalFeedback.style.display = 'none';
+    modalLegal.style.display = 'flex';
+    const targetId = section === 'privacy' ? 'legal-privacy-section' : 'legal-terms-section';
+    const targetEl = document.getElementById(targetId);
+    if (targetEl) {
+      targetEl.scrollIntoView({ block: 'nearest' });
+    }
   }
+
+  document.querySelectorAll('[data-open-legal]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      const sec = el.getAttribute('data-open-legal') || 'terms';
+      if (history.replaceState) {
+        history.replaceState(null, '', `#${sec}`);
+      }
+      openLegalModal(sec);
+    });
+  });
+
+  if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
+    openLegalModal(window.location.hash.slice(1));
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#privacy' || window.location.hash === '#terms') {
+      openLegalModal(window.location.hash.slice(1));
+    }
+  });
+
   if (btnCloseLegal && modalLegal) {
     btnCloseLegal.addEventListener('click', () => {
       modalLegal.style.display = 'none';
+      if (history.replaceState && (window.location.hash === '#privacy' || window.location.hash === '#terms')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    });
+  }
+
+  if (btnClearAllData) {
+    btnClearAllData.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_CUSTOM_KEY);
+        localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+        localStorage.removeItem(THEME_STORAGE_KEY);
+        localStorage.removeItem(LANG_STORAGE_KEY);
+        sessionStorage.removeItem('opportunity_gemini_key_v1');
+      } catch (e) {}
+      activePlaces = [...GeoData.VERIFIED_ORGANIZATIONS];
+      indexAllPlaces();
+      renderMarkers();
+      runScoringCalculation();
+      if (chatController && typeof chatController.updateLanguage === 'function') {
+        chatController.updateLanguage();
+      }
+      if (modalLegal) modalLegal.style.display = 'none';
+      showUxToast(t('legal_cleared_toast'));
     });
   }
 
@@ -1393,13 +1445,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (formFeedback) {
-    const ALLOWED_WTP = new Set(['$0', '$3-5', '$10+']);
+    const ALLOWED_WTP = new Set(['0_KZT', '1500_2500_KZT', '5000_PLUS_KZT', '$0', '$3-5', '$10+']);
     formFeedback.addEventListener('submit', (e) => {
       e.preventDefault();
       const q1 = (document.getElementById('fb-q1')?.value || '').trim().slice(0, 500);
       const q2 = (document.getElementById('fb-q2')?.value || '').trim().slice(0, 500);
-      const rawWtp = document.querySelector('input[name="fb-wtp"]:checked')?.value || '$0';
-      const wtp = ALLOWED_WTP.has(rawWtp) ? rawWtp : '$0';
+      const rawWtp = document.querySelector('input[name="fb-wtp"]:checked')?.value || '0_KZT';
+      const wtp = ALLOWED_WTP.has(rawWtp) ? rawWtp : '0_KZT';
 
       const entry = {
         timestamp: new Date().toISOString(),

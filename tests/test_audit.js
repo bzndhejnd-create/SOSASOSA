@@ -267,6 +267,24 @@ runTest('UI-система: Нет градиентов/пульсаций, ес
   assert(/size-adjust:/.test(css) && /tabular-nums/.test(css), 'Должны быть настроены метрики fallback-шрифтов и tabular-nums против CLS');
 });
 
+// --------------------------------------------------------------------------
+// 14. Комплаенс и потоки данных: легальные тайлы, отсутствие maps.mail.ru, ссылки #terms / #privacy и очистка данных
+// --------------------------------------------------------------------------
+runTest('Комплаенс: Легальные тайлы CARTO/OSM, нет maps.mail.ru и info@opportunityai.kz, есть #terms, #privacy и сброс данных', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const rootDir = path.resolve(__dirname, '..');
+  const apiJs = fs.readFileSync(path.join(rootDir, 'api_provider.js'), 'utf8');
+  const scriptJs = fs.readFileSync(path.join(rootDir, 'script.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert(!/maps\.mail\.ru/i.test(apiJs), 'Зеркало maps.mail.ru должно быть исключено из api_provider.js');
+  assert(!/info@opportunityai\.kz/i.test(apiJs), 'Несуществующий email info@opportunityai.kz должен быть удален');
+  assert(!/mt\{s\}\.google\.com\/vt/i.test(scriptJs), 'Неофициальный тайл-сервер mt.google.com должен быть заменен на легальный слой');
+  assert(indexHtml.includes('href="#terms"') && indexHtml.includes('href="#privacy"'), 'В интерфейсе должны присутствовать прямые ссылки #terms и #privacy');
+  assert(indexHtml.includes('id="btn-clear-all-local-data"'), 'Должна присутствовать кнопка полного удаления локальных данных браузера');
+});
+
 console.log('\n================================================================');
 console.log(`🏁 Результаты тестирования: ${passedTests} из ${totalTests} тестов успешно пройдено.`);
 console.log('================================================================');

@@ -68,8 +68,8 @@ const SECURITY_HEADERS = {
     "script-src 'self' https://unpkg.com https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://unpkg.com https://*.google.com https://*.basemaps.cartocdn.com",
-    "connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://nominatim.openstreetmap.org https://places.googleapis.com https://cloudflareinsights.com https://*.cloudflareinsights.com",
+    "img-src 'self' data: blob: https://unpkg.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org",
+    "connect-src 'self' https://generativelanguage.googleapis.com https://aiplatform.googleapis.com https://overpass-api.de https://overpass.kumi.systems https://nominatim.openstreetmap.org https://places.googleapis.com https://cloudflareinsights.com https://*.cloudflareinsights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'"
