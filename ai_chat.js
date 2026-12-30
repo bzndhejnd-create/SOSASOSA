@@ -38,6 +38,7 @@
       input_placeholder: 'Задайте вопрос по бизнесу в Алматы...',
       send: 'Отправить',
       thinking: 'Формирую ответ...',
+      retry_btn: 'Повторить запрос',
       key_saved_msg: 'Ключ подключён. Ответы формирует Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Ключ отключён. Включён локальный аналитический режим.',
       api_error_prefix: 'Сервер недоступен, показан локальный расчёт: '
@@ -61,6 +62,7 @@
       input_placeholder: 'Алматыдағы бизнес бойынша сұрақ қойыңыз...',
       send: 'Жіберу',
       thinking: 'Жауап дайындалуда...',
+      retry_btn: 'Қайта жіберу',
       key_saved_msg: 'Кілт қосылды. Жауаптарды Gemini 3.5 Flash Lite береді.',
       key_removed_msg: 'Кілт өшірілді. Жергілікті талдау режимі қосылды.',
       api_error_prefix: 'Сервер қолжетімсіз, жергілікті есеп көрсетілді: '
@@ -84,6 +86,7 @@
       input_placeholder: 'Ask about business in Almaty...',
       send: 'Send',
       thinking: 'Generating analysis...',
+      retry_btn: 'Retry request',
       key_saved_msg: 'Key connected. Responses are now powered by Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Key disconnected. Switched to local market analytics mode.',
       api_error_prefix: 'Server unavailable, showing local analysis: '
@@ -500,6 +503,18 @@ Give clear, structured, actionable advice (analysis, pros, risks, concrete next 
         loadingBubble.removeAttribute('role');
         loadingBubble.removeAttribute('aria-live');
         loadingBubble.textContent = `${s.api_error_prefix}${err.message}\n\n${fallback}`;
+
+        const retryWrap = document.createElement('div');
+        retryWrap.className = 'ai-retry-row';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'ai-retry-btn';
+        retryBtn.textContent = s.retry_btn || 'Retry';
+        retryBtn.addEventListener('click', () => {
+          handleSend(msg);
+        });
+        retryWrap.appendChild(retryBtn);
+        loadingBubble.appendChild(retryWrap);
       } finally {
         setBusyState(false);
         messagesEl.scrollTop = messagesEl.scrollHeight;

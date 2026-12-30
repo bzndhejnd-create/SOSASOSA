@@ -154,6 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (siteHeader) {
+    const progressBar = document.getElementById('scroll-progress-bar');
     let lastScrollY = window.scrollY;
     let scrollTicking = false;
     window.addEventListener('scroll', () => {
@@ -169,23 +170,45 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (y > 220 && delta > 8) {
           siteHeader.classList.add('is-compact');
         }
+        if (progressBar) {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+          progressBar.style.width = `${pct.toFixed(1)}%`;
+        }
         lastScrollY = y;
         scrollTicking = false;
       });
     }, { passive: true });
   }
 
-  // Ненавязчивое Optimistic UI уведомление
+  // Ненавязчивое Optimistic UI уведомление (с поддержкой действия Undo)
   const uxToastEl = document.getElementById('ux-toast');
   let uxToastTimer = null;
-  function showUxToast(message) {
+  function showUxToast(message, actionLabel = '', onAction = null) {
     if (!uxToastEl || !message) return;
-    uxToastEl.textContent = message;
+    uxToastEl.textContent = '';
+    const span = document.createElement('span');
+    span.textContent = message;
+    uxToastEl.appendChild(span);
+
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ux-toast-btn';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        if (uxToastTimer) clearTimeout(uxToastTimer);
+        uxToastEl.classList.remove('is-visible');
+        onAction();
+      });
+      uxToastEl.appendChild(btn);
+    }
+
     uxToastEl.classList.add('is-visible');
     if (uxToastTimer) clearTimeout(uxToastTimer);
     uxToastTimer = setTimeout(() => {
       uxToastEl.classList.remove('is-visible');
-    }, 2800);
+    }, actionLabel ? 4800 : 2800);
   }
 
   // ==========================================================================
@@ -908,6 +931,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Живая подгрузка объектов с сервера OpenStreetMap со Skeleton-состоянием
+  const btnSyncOsm = document.getElementById('btn-sync-osm');
+  if (btnSyncOsm && window.OpportunityAPI && typeof window.OpportunityAPI.fetchOsmOrganizations === 'function') {
+    let isSyncingOsm = false;
+    btnSyncOsm.addEventListener('click', async () => {
+      if (isSyncingOsm) return;
+      isSyncingOsm = true;
+      btnSyncOsm.disabled = true;
+      btnSyncOsm.setAttribute('aria-busy', 'true');
+
+      if (liveDataLabel) {
+        liveDataLabel.classList.add('is-loading-skeleton');
+        liveDataLabel.textContent = t('osm_syncing');
+      }
+
+      try {
+        let bbox = GeoData.ALMATY_BBOX;
+        if (currentDistrictKey !== 'all' && GeoData.DISTRICTS[currentDistrictKey]) {
+          const center = GeoData.DISTRICTS[currentDistrictKey].center;
+          bbox = {
+            minLat: Number((center[0] - 0.035).toFixed(4)),
+            maxLat: Number((center[0] + 0.035).toFixed(4)),
+            minLng: Number((center[1] - 0.045).toFixed(4)),
+            maxLng: Number((center[1] + 0.045).toFixed(4))
+          };
+        }
+        const targetCat = currentCategory === 'all' ? 'food' : currentCategory;
+        const res = await window.OpportunityAPI.fetchOsmOrganizations(bbox, targetCat, 7500);
+        if (res && res.success && Array.isArray(res.data)) {
+          const beforeCount = activePlaces.length;
+          const validOsm = res.data.filter(p =>
+            Analytics.validateCoordinates(p.latitude, p.longitude, GeoData.ALMATY_BBOX).valid
+          );
+          const merged = Analytics.deduplicatePlaces([...activePlaces, ...validOsm], 35);
+          activePlaces = merged.places;
+          indexAllPlaces();
+          renderMarkers();
+          runScoringCalculation();
+          const added = Math.max(0, activePlaces.length - beforeCount);
+          const msgFn = t('osm_synced_added');
+          showUxToast(added > 0 && typeof msgFn === 'function' ? msgFn(added) : t('osm_synced_uptodate'));
+        } else {
+          showUxToast(res?.error || t('osm_synced_uptodate'));
+        }
+      } finally {
+        isSyncingOsm = false;
+        btnSyncOsm.disabled = false;
+        btnSyncOsm.setAttribute('aria-busy', 'false');
+        if (liveDataLabel) {
+          liveDataLabel.classList.remove('is-loading-skeleton');
+        }
+        updateToolbarStatus(getDistrictPlaces(currentDistrictKey, currentCategory).length);
+      }
+    });
+  }
+
   const modalAdd = document.getElementById('modal-add-place');
   const btnOpenAdd = document.getElementById('btn-open-add-modal');
   const btnCloseAdd = document.getElementById('btn-close-add-modal');
@@ -919,8 +998,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let isPickingOnMap = false;
 
+  const addPlaceErrorEl = document.getElementById('add-place-error');
+  function showAddPlaceError(msg) {
+    if (!addPlaceErrorEl) return;
+    if (msg) {
+      addPlaceErrorEl.textContent = msg;
+      addPlaceErrorEl.style.display = 'block';
+    } else {
+      addPlaceErrorEl.textContent = '';
+      addPlaceErrorEl.style.display = 'none';
+    }
+  }
+
   if (btnOpenAdd) {
     btnOpenAdd.addEventListener('click', () => {
+      showAddPlaceError('');
       if (modalAdd) {
         modalAdd.style.display = 'flex';
         document.getElementById('new-place-name')?.focus();
@@ -992,23 +1084,53 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (formAddPlace) {
-    formAddPlace.addEventListener('submit', (e) => {
+    formAddPlace.addEventListener('submit', async (e) => {
       e.preventDefault();
+      showAddPlaceError('');
       const name = (document.getElementById('new-place-name')?.value || '').trim().slice(0, 120);
       const rawCategory = document.getElementById('new-place-category')?.value || 'food';
       const category = ALLOWED_PLACE_CATEGORIES.has(rawCategory) ? rawCategory : 'food';
-      const address = (document.getElementById('new-place-address')?.value || '').trim().slice(0, 180) || 'г. Алматы';
-      const lat = parseFloat(inputLat?.value);
-      const lng = parseFloat(inputLng?.value);
+      const addressInputVal = (document.getElementById('new-place-address')?.value || '').trim().slice(0, 180);
+      const address = addressInputVal || 'г. Алматы';
+      let lat = parseFloat(inputLat?.value);
+      let lng = parseFloat(inputLng?.value);
 
-      if (!name || isNaN(lat) || isNaN(lng)) {
-        alert(t('alert_fill'));
+      if (!name) {
+        showAddPlaceError(t('alert_fill'));
+        document.getElementById('new-place-name')?.focus();
+        return;
+      }
+
+      // Если координаты не указаны, но введён адрес — автоматически геокодируем со skeleton-состоянием
+      if ((isNaN(lat) || isNaN(lng)) && addressInputVal && window.OpportunityAPI && typeof window.OpportunityAPI.geocodeAddress === 'function') {
+        const submitBtn = formAddPlace.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        if (inputLat) inputLat.classList.add('input-skeleton');
+        if (inputLng) inputLng.classList.add('input-skeleton');
+        try {
+          const geo = await window.OpportunityAPI.geocodeAddress(addressInputVal, 5000);
+          if (geo && geo.found) {
+            lat = Number(geo.latitude.toFixed(5));
+            lng = Number(geo.longitude.toFixed(5));
+            if (inputLat) inputLat.value = lat;
+            if (inputLng) inputLng.value = lng;
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (inputLat) inputLat.classList.remove('input-skeleton');
+          if (inputLng) inputLng.classList.remove('input-skeleton');
+        }
+      }
+
+      if (isNaN(lat) || isNaN(lng)) {
+        showAddPlaceError(t('alert_fill'));
+        inputLat?.focus();
         return;
       }
 
       const val = Analytics.validateCoordinates(lat, lng, GeoData.ALMATY_BBOX);
       if (!val.valid) {
-        alert(t('alert_bbox') + val.reason);
+        showAddPlaceError(t('alert_bbox') + val.reason);
         return;
       }
 
@@ -1046,6 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.removeOpportunityPlace = function (id) {
+    const removed = activePlaces.find(p => p.id === id && p.source_id === 'user_custom');
     activePlaces = activePlaces.filter(p => p.id !== id);
     try {
       const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_CUSTOM_KEY) || '[]');
@@ -1054,6 +1177,16 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
     renderMarkers();
     runScoringCalculation();
+
+    // Optimistic UI с мгновенным откатом (Undo)
+    if (removed) {
+      showUxToast(t('place_removed'), t('undo_action'), () => {
+        activePlaces.push(removed);
+        saveStoredCustomPlaces(removed);
+        renderMarkers();
+        runScoringCalculation();
+      });
+    }
   };
 
   // ==========================================================================
@@ -1183,8 +1316,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 9. Сценарий «Попробовать за 60 секунд» (Try Demo Presets)
   // ==========================================================================
-  document.querySelectorAll('.demo-preset-btn').forEach(btn => {
+  const presetBtns = document.querySelectorAll('.demo-preset-btn');
+  presetBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
       const d = btn.getAttribute('data-demo-district');
       const c = btn.getAttribute('data-demo-category');
       const b = btn.getAttribute('data-demo-budget');

@@ -89,28 +89,47 @@
 </head>
 
 <body id="top">
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Перейти к содержимому</a>
+
   <!-- Шапка сайта -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand-logo">
-        <span class="logo-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
-            <path d="M18 17V9"></path>
-            <path d="M13 17V5"></path>
-            <path d="M8 17v-3"></path>
-          </svg>
-        </span>
-        <span class="brand-name">OpportunityAI</span>
-      </a>
+      <div class="header-top-bar">
+        <a href="#top" class="brand-logo">
+          <span class="logo-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </span>
+          <span class="brand-name">OpportunityAI</span>
+        </a>
+      </div>
 
       <nav class="main-nav" aria-label="Основная навигация">
-        <a href="#map-section" class="nav-link active" aria-current="location" data-i18n="nav_map">Карта</a>
-        <a href="#analyzer-section" class="nav-link" data-i18n="nav_analyzer">Анализ ниши</a>
-        <a href="#compare-section" class="nav-link" data-i18n="nav_compare">Районы</a>
-        <a href="#methodology-section" class="nav-link" data-i18n="nav_methodology">Как работает анализ</a>
-        <a href="#creator-section" class="nav-link" data-i18n="nav_creator">О создателе</a>
+        <a href="#map-section" class="nav-link active" aria-current="location">
+          <span class="nav-label-full" data-i18n="nav_map">Карта</span>
+          <span class="nav-label-short" data-i18n="nav_short_map">Карта</span>
+        </a>
+        <a href="#analyzer-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_analyzer">Анализ ниши</span>
+          <span class="nav-label-short" data-i18n="nav_short_analyzer">Ниша</span>
+        </a>
+        <a href="#compare-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_compare">Районы</span>
+          <span class="nav-label-short" data-i18n="nav_short_compare">Районы</span>
+        </a>
+        <a href="#methodology-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_methodology">Как работает анализ</span>
+          <span class="nav-label-short" data-i18n="nav_short_methodology">Метод</span>
+        </a>
+        <a href="#creator-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_creator">О создателе</span>
+          <span class="nav-label-short" data-i18n="nav_short_creator">Автор</span>
+        </a>
       </nav>
 
       <div class="header-actions">
@@ -127,9 +146,12 @@
         </button>
       </div>
     </div>
+    <div class="header-progress-track" aria-hidden="true">
+      <div class="header-progress-bar" id="scroll-progress-bar"></div>
+    </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <!-- Первый экран (Hero) -->
     <section class="hero-section" aria-labelledby="hero-heading">
       <div class="hero-container">
@@ -151,9 +173,9 @@
 
           <!-- Быстрый сценарий «Попробовать за 60 секунд» без регистрации -->
           <div class="hero-demo-box">
-            <div class="hero-demo-label" data-i18n="demo_label">Попробовать за 60 секунд (готовые сценарии в 1 клик):</div>
+            <span class="hero-demo-label" data-i18n="demo_label">Быстрый старт в 1 клик:</span>
             <div class="hero-demo-presets">
-              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-medeu" data-demo-category="food" data-demo-budget="high" data-demo-exp="experienced" data-i18n="demo_preset_1">Кофейня · Медеу (15–35 млн ₸)</button>
+              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-medeu" data-demo-category="food" data-demo-budget="high" data-demo-exp="experienced" data-i18n="demo_preset_1">Кофейня · Медеу</button>
               <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-bostandyk" data-demo-category="tech" data-demo-budget="high" data-demo-exp="serial" data-i18n="demo_preset_2">IT-коворкинг · Бостандык</button>
               <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-almaly" data-demo-category="health" data-demo-budget="medium" data-demo-exp="experienced" data-i18n="demo_preset_3">Медцентр · Алмалы</button>
             </div>
@@ -238,14 +260,22 @@
             Показано объектов: <strong>4 232</strong>
           </div>
           <div class="map-toolbar-actions">
-            <button id="btn-open-add-modal" class="btn btn-secondary btn-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button type="button" id="btn-sync-osm" class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span data-i18n="btn_sync_osm">Сверить с OSM</span>
+            </button>
+            <button type="button" id="btn-open-add-modal" class="btn btn-secondary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
               <span data-i18n="btn_add_point">Добавить точку</span>
             </button>
-            <button id="btn-clear-places" class="btn btn-secondary btn-sm" style="display: none; color: var(--signal-low);" data-i18n="btn_clear_custom">
+            <button type="button" id="btn-clear-places" class="btn btn-secondary btn-sm" style="display: none; color: var(--signal-low);" data-i18n="btn_clear_custom">
               Сбросить свои точки
             </button>
           </div>
@@ -836,18 +866,19 @@
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label for="new-place-lat" class="form-label" data-i18n="modal_lat">Широта *</label>
-              <input type="number" step="any" id="new-place-lat" class="form-input" placeholder="43.2385" required>
+              <input type="number" step="any" id="new-place-lat" class="form-input" placeholder="43.2385">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label for="new-place-lng" class="form-label" data-i18n="modal_lng">Долгота *</label>
-              <input type="number" step="any" id="new-place-lng" class="form-input" placeholder="76.9185" required>
+              <input type="number" step="any" id="new-place-lng" class="form-input" placeholder="76.9185">
             </div>
           </div>
-          <div style="margin-bottom: 14px;">
+          <div style="margin-bottom: 12px;">
             <button type="button" id="btn-pick-on-map" class="btn btn-secondary btn-sm" style="width: 100%;" data-i18n="modal_pick">
               Выбрать координаты кликом на карте
             </button>
           </div>
+          <div id="add-place-error" class="form-inline-error" role="alert" style="display: none;"></div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal" data-i18n="modal_cancel">Отмена</button>
             <button type="submit" class="btn btn-primary btn-sm" data-i18n="modal_save">Сохранить</button>

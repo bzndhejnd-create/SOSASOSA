@@ -278,6 +278,26 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+/* Доступная ссылка быстрого перехода к контенту с клавиатуры */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -48px;
+  z-index: 3000;
+  background: var(--primary);
+  color: var(--primary-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.14s ease;
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
 /* Скрытый текст для скринридеров и табличных caption */
 .sr-only {
   position: absolute;
@@ -380,7 +400,29 @@ button:not(.oppy-hero-strip),
 }
 
 .site-header.is-compact .header-inner {
-  min-height: 50px;
+  min-height: 48px;
+}
+
+.header-top-bar {
+  display: flex;
+  align-items: center;
+}
+
+.header-progress-track {
+  width: 100%;
+  height: 2px;
+  background: transparent;
+}
+
+.header-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--text-strong);
+  transition: width 0.1s linear;
+}
+
+.nav-label-short {
+  display: none;
 }
 
 .header-quick-cta {
@@ -651,13 +693,17 @@ button:not(.oppy-hero-strip),
   margin-top: var(--space-5);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .hero-demo-label {
   font-size: 0.75rem;
   color: var(--text-sub);
   font-weight: 500;
-  margin-bottom: var(--space-2);
+  margin-right: var(--space-1);
 }
 
 .hero-demo-presets {
@@ -682,7 +728,8 @@ button:not(.oppy-hero-strip),
   transition: var(--transition);
 }
 
-.demo-preset-btn:hover {
+.demo-preset-btn:hover,
+.demo-preset-btn.active {
   background: var(--bg-card-hover);
   border-color: var(--border-strong);
   color: var(--text-strong);
@@ -1686,6 +1733,47 @@ button:not(.oppy-hero-strip),
   color: transparent !important;
 }
 
+.map-toolbar-info.is-loading-skeleton {
+  display: inline-block;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 3px var(--space-3);
+  color: var(--text-sub);
+}
+
+.ai-retry-row {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-color);
+}
+
+.ai-retry-btn {
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px var(--space-3);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-retry-btn:hover {
+  background: var(--bg-card-hover);
+}
+
+.form-inline-error {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--signal-low-bg);
+  border: 1px solid var(--signal-low-border);
+  color: var(--signal-low);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+}
+
 /* Ненавязчивое Optimistic UI уведомление */
 .ux-toast {
   position: fixed;
@@ -1693,6 +1781,9 @@ button:not(.oppy-hero-strip),
   bottom: var(--space-5);
   transform: translate(-50%, 12px);
   z-index: 2200;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
   background: var(--bg-card);
   color: var(--text-strong);
   border: 1px solid var(--border-strong);
@@ -1712,7 +1803,20 @@ button:not(.oppy-hero-strip),
 
 .ux-toast.is-visible {
   opacity: 1;
+  pointer-events: auto;
   transform: translate(-50%, 0);
+}
+
+.ux-toast-btn {
+  background: var(--primary);
+  color: var(--primary-text);
+  border: none;
+  border-radius: 3px;
+  padding: 2px var(--space-2);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .ai-key-panel {
@@ -2397,25 +2501,55 @@ button:not(.oppy-hero-strip),
     row-gap: 6px;
   }
 
+  .header-top-bar,
+  .header-actions {
+    transition: opacity 0.15s ease, max-height 0.15s ease;
+    max-height: 44px;
+  }
+
+  /* В компактном режиме при скролле вниз на мобильном остаётся закреплённой только полоса разделов без бургера */
   .site-header.is-compact .header-inner {
     padding-block: 4px;
-    row-gap: 4px;
+    row-gap: 0;
+  }
+
+  .site-header.is-compact .header-top-bar,
+  .site-header.is-compact .header-actions {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
   }
 
   .main-nav {
     order: 3;
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     padding-top: 6px;
     border-top: 1px solid var(--border-color);
   }
 
   .site-header.is-compact .main-nav {
-    padding-top: 4px;
+    padding-top: 2px;
+    border-top-color: transparent;
+  }
+
+  .nav-label-full {
+    display: none;
+  }
+
+  .nav-label-short {
+    display: inline;
   }
 
   .nav-link {
-    padding: 6px var(--space-3);
-    font-size: 0.8125rem;
+    text-align: center;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hero-section {
@@ -2540,28 +2674,47 @@ button:not(.oppy-hero-strip),
 </head>
 
 <body id="top">
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_content">Перейти к содержимому</a>
+
   <!-- Шапка сайта -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand-logo">
-        <span class="logo-icon" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
-            <path d="M18 17V9"></path>
-            <path d="M13 17V5"></path>
-            <path d="M8 17v-3"></path>
-          </svg>
-        </span>
-        <span class="brand-name">OpportunityAI</span>
-      </a>
+      <div class="header-top-bar">
+        <a href="#top" class="brand-logo">
+          <span class="logo-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </span>
+          <span class="brand-name">OpportunityAI</span>
+        </a>
+      </div>
 
       <nav class="main-nav" aria-label="Основная навигация">
-        <a href="#map-section" class="nav-link active" aria-current="location" data-i18n="nav_map">Карта</a>
-        <a href="#analyzer-section" class="nav-link" data-i18n="nav_analyzer">Анализ ниши</a>
-        <a href="#compare-section" class="nav-link" data-i18n="nav_compare">Районы</a>
-        <a href="#methodology-section" class="nav-link" data-i18n="nav_methodology">Как работает анализ</a>
-        <a href="#creator-section" class="nav-link" data-i18n="nav_creator">О создателе</a>
+        <a href="#map-section" class="nav-link active" aria-current="location">
+          <span class="nav-label-full" data-i18n="nav_map">Карта</span>
+          <span class="nav-label-short" data-i18n="nav_short_map">Карта</span>
+        </a>
+        <a href="#analyzer-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_analyzer">Анализ ниши</span>
+          <span class="nav-label-short" data-i18n="nav_short_analyzer">Ниша</span>
+        </a>
+        <a href="#compare-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_compare">Районы</span>
+          <span class="nav-label-short" data-i18n="nav_short_compare">Районы</span>
+        </a>
+        <a href="#methodology-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_methodology">Как работает анализ</span>
+          <span class="nav-label-short" data-i18n="nav_short_methodology">Метод</span>
+        </a>
+        <a href="#creator-section" class="nav-link">
+          <span class="nav-label-full" data-i18n="nav_creator">О создателе</span>
+          <span class="nav-label-short" data-i18n="nav_short_creator">Автор</span>
+        </a>
       </nav>
 
       <div class="header-actions">
@@ -2578,9 +2731,12 @@ button:not(.oppy-hero-strip),
         </button>
       </div>
     </div>
+    <div class="header-progress-track" aria-hidden="true">
+      <div class="header-progress-bar" id="scroll-progress-bar"></div>
+    </div>
   </header>
 
-  <main>
+  <main id="main-content">
     <!-- Первый экран (Hero) -->
     <section class="hero-section" aria-labelledby="hero-heading">
       <div class="hero-container">
@@ -2602,9 +2758,9 @@ button:not(.oppy-hero-strip),
 
           <!-- Быстрый сценарий «Попробовать за 60 секунд» без регистрации -->
           <div class="hero-demo-box">
-            <div class="hero-demo-label" data-i18n="demo_label">Попробовать за 60 секунд (готовые сценарии в 1 клик):</div>
+            <span class="hero-demo-label" data-i18n="demo_label">Быстрый старт в 1 клик:</span>
             <div class="hero-demo-presets">
-              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-medeu" data-demo-category="food" data-demo-budget="high" data-demo-exp="experienced" data-i18n="demo_preset_1">Кофейня · Медеу (15–35 млн ₸)</button>
+              <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-medeu" data-demo-category="food" data-demo-budget="high" data-demo-exp="experienced" data-i18n="demo_preset_1">Кофейня · Медеу</button>
               <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-bostandyk" data-demo-category="tech" data-demo-budget="high" data-demo-exp="serial" data-i18n="demo_preset_2">IT-коворкинг · Бостандык</button>
               <button type="button" class="demo-preset-btn" data-demo-district="kz-ala-almaly" data-demo-category="health" data-demo-budget="medium" data-demo-exp="experienced" data-i18n="demo_preset_3">Медцентр · Алмалы</button>
             </div>
@@ -2689,14 +2845,22 @@ button:not(.oppy-hero-strip),
             Показано объектов: <strong>4 232</strong>
           </div>
           <div class="map-toolbar-actions">
-            <button id="btn-open-add-modal" class="btn btn-secondary btn-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <button type="button" id="btn-sync-osm" class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span data-i18n="btn_sync_osm">Сверить с OSM</span>
+            </button>
+            <button type="button" id="btn-open-add-modal" class="btn btn-secondary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
               <span data-i18n="btn_add_point">Добавить точку</span>
             </button>
-            <button id="btn-clear-places" class="btn btn-secondary btn-sm" style="display: none; color: var(--signal-low);" data-i18n="btn_clear_custom">
+            <button type="button" id="btn-clear-places" class="btn btn-secondary btn-sm" style="display: none; color: var(--signal-low);" data-i18n="btn_clear_custom">
               Сбросить свои точки
             </button>
           </div>
@@ -3287,18 +3451,19 @@ button:not(.oppy-hero-strip),
           <div class="form-row-2">
             <div class="form-group" style="margin-bottom: 0;">
               <label for="new-place-lat" class="form-label" data-i18n="modal_lat">Широта *</label>
-              <input type="number" step="any" id="new-place-lat" class="form-input" placeholder="43.2385" required>
+              <input type="number" step="any" id="new-place-lat" class="form-input" placeholder="43.2385">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label for="new-place-lng" class="form-label" data-i18n="modal_lng">Долгота *</label>
-              <input type="number" step="any" id="new-place-lng" class="form-input" placeholder="76.9185" required>
+              <input type="number" step="any" id="new-place-lng" class="form-input" placeholder="76.9185">
             </div>
           </div>
-          <div style="margin-bottom: 14px;">
+          <div style="margin-bottom: 12px;">
             <button type="button" id="btn-pick-on-map" class="btn btn-secondary btn-sm" style="width: 100%;" data-i18n="modal_pick">
               Выбрать координаты кликом на карте
             </button>
           </div>
+          <div id="add-place-error" class="form-inline-error" role="alert" style="display: none;"></div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-add-modal" data-i18n="modal_cancel">Отмена</button>
             <button type="submit" class="btn btn-primary btn-sm" data-i18n="modal_save">Сохранить</button>
@@ -72002,6 +72167,12 @@ button:not(.oppy-hero-strip),
       nav_compare: 'Районы',
       nav_methodology: 'Как работает анализ',
       nav_creator: 'О создателе',
+      nav_short_map: 'Карта',
+      nav_short_analyzer: 'Ниша',
+      nav_short_compare: 'Районы',
+      nav_short_methodology: 'Метод',
+      nav_short_creator: 'Автор',
+      skip_to_content: 'Перейти к содержимому',
       theme_to_light: 'Светлая',
       theme_to_dark: 'Тёмная',
       hero_eyebrow: 'Бесплатно и без регистрации · данные БНС РК и Google Places',
@@ -72010,8 +72181,8 @@ button:not(.oppy-hero-strip),
       hero_subtitle: 'Оцените реальную плотность конкурентов среди 4 232 компаний, платежеспособность жителей, ставки аренды и окупаемость вашей ниши по всем 8 районам города за 60 секунд.',
       hero_cta_map: 'Открыть карту конкурентов',
       hero_cta_calc: 'Рассчитать потенциал ниши',
-      demo_label: 'Попробовать за 60 секунд (готовые сценарии в 1 клик):',
-      demo_preset_1: 'Кофейня · Медеу (15–35 млн ₸)',
+      demo_label: 'Быстрый старт в 1 клик:',
+      demo_preset_1: 'Кофейня · Медеу',
       demo_preset_2: 'IT-коворкинг · Бостандык',
       demo_preset_3: 'Медцентр · Алмалы',
       btn_share_result: 'Поделиться результатом',
@@ -72062,6 +72233,12 @@ button:not(.oppy-hero-strip),
       district_select_label: 'Район города:',
       all_almaty: 'Весь Алматы (8 районов)',
       shown_objects: 'Показано объектов:',
+      btn_sync_osm: 'Сверить с OSM',
+      osm_syncing: 'Запрос к серверу OSM...',
+      osm_synced_added: (n) => `OSM: добавлено новых точек — ${n}`,
+      osm_synced_uptodate: 'База актуальна, новых точек в OSM не найдено',
+      place_removed: 'Точка удалена',
+      undo_action: 'Отменить',
       btn_add_point: 'Добавить точку',
       btn_clear_custom: 'Сбросить свои точки',
       legend_boundary: 'Границы района',
@@ -72197,6 +72374,12 @@ button:not(.oppy-hero-strip),
       nav_compare: 'Аудандар',
       nav_methodology: 'Талдау қалай жұмыс істейді',
       nav_creator: 'Жоба авторы туралы',
+      nav_short_map: 'Карта',
+      nav_short_analyzer: 'Сала',
+      nav_short_compare: 'Аудан',
+      nav_short_methodology: 'Әдіс',
+      nav_short_creator: 'Автор',
+      skip_to_content: 'Негізгі мазмұнға өту',
       theme_to_light: 'Жарық',
       theme_to_dark: 'Қараңғы',
       hero_eyebrow: 'Тегін және тіркелусіз · ҚР ҰСБ мен Google Places деректері',
@@ -72205,8 +72388,8 @@ button:not(.oppy-hero-strip),
       hero_subtitle: 'Қаланың 8 ауданы бойынша 4 232 компания арасындағы нақты бәсекелестікті, тұрғындардың төлем қабілетін, жалдау бағасын және өтелу мерзімін 60 секундта бағалаңыз.',
       hero_cta_map: 'Бәсекелестер картасын ашу',
       hero_cta_calc: 'Сала әлеуетін есептеу',
-      demo_label: '60 секундта көріп шығу (1 шертумен дайын сценарийлер):',
-      demo_preset_1: 'Кофехана · Медеу (15–35 млн ₸)',
+      demo_label: '1 шертумен жылдам бастау:',
+      demo_preset_1: 'Кофехана · Медеу',
       demo_preset_2: 'IT-коворкинг · Бостандық',
       demo_preset_3: 'Медорталық · Алмалы',
       btn_share_result: 'Нәтижемен бөлісу',
@@ -72257,6 +72440,12 @@ button:not(.oppy-hero-strip),
       district_select_label: 'Қала ауданы:',
       all_almaty: 'Бүкіл Алматы (8 аудан)',
       shown_objects: 'Көрсетілген нысандар:',
+      btn_sync_osm: 'OSM жаңарту',
+      osm_syncing: 'OSM серверінен жүктелуде...',
+      osm_synced_added: (n) => `OSM: жаңа нүктелер қосылды — ${n}`,
+      osm_synced_uptodate: 'Дерекқор өзекті, жаңа нүкте табылмады',
+      place_removed: 'Нүкте өшірілді',
+      undo_action: 'Қайтару',
       btn_add_point: 'Нүкте қосу',
       btn_clear_custom: 'Өз нүктелерімді өшіру',
       legend_boundary: 'Аудан шекарасы',
@@ -72392,6 +72581,12 @@ button:not(.oppy-hero-strip),
       nav_compare: 'Districts',
       nav_methodology: 'How It Works',
       nav_creator: 'About Creator',
+      nav_short_map: 'Map',
+      nav_short_analyzer: 'Score',
+      nav_short_compare: 'Districts',
+      nav_short_methodology: 'Method',
+      nav_short_creator: 'Author',
+      skip_to_content: 'Skip to main content',
       theme_to_light: 'Light',
       theme_to_dark: 'Dark',
       hero_eyebrow: 'Free & no sign-up · Official BNS RK & Google Places data',
@@ -72400,8 +72595,8 @@ button:not(.oppy-hero-strip),
       hero_subtitle: 'Evaluate real competitor density across 4,232 active businesses, local purchasing power, commercial rent, and estimated payback across all 8 Almaty districts in 60 seconds.',
       hero_cta_map: 'Open Competitor Map',
       hero_cta_calc: 'Calculate Niche Score',
-      demo_label: 'Try in 60 seconds (1-click demo scenarios):',
-      demo_preset_1: 'Coffee Shop · Medeu (15–35M ₸)',
+      demo_label: '1-click quick start:',
+      demo_preset_1: 'Coffee Shop · Medeu',
       demo_preset_2: 'IT Coworking · Bostandyk',
       demo_preset_3: 'Medical Clinic · Almaly',
       btn_share_result: 'Share Result',
@@ -72452,6 +72647,12 @@ button:not(.oppy-hero-strip),
       district_select_label: 'City district:',
       all_almaty: 'All Almaty (8 districts)',
       shown_objects: 'Objects shown:',
+      btn_sync_osm: 'Sync OSM',
+      osm_syncing: 'Querying OSM server...',
+      osm_synced_added: (n) => `OSM: added ${n} new places`,
+      osm_synced_uptodate: 'Dataset is up to date with OSM',
+      place_removed: 'Pin removed',
+      undo_action: 'Undo',
       btn_add_point: 'Add place',
       btn_clear_custom: 'Reset custom places',
       legend_boundary: 'District boundary',
@@ -72768,6 +72969,7 @@ button:not(.oppy-hero-strip),
       input_placeholder: 'Задайте вопрос по бизнесу в Алматы...',
       send: 'Отправить',
       thinking: 'Формирую ответ...',
+      retry_btn: 'Повторить запрос',
       key_saved_msg: 'Ключ подключён. Ответы формирует Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Ключ отключён. Включён локальный аналитический режим.',
       api_error_prefix: 'Сервер недоступен, показан локальный расчёт: '
@@ -72791,6 +72993,7 @@ button:not(.oppy-hero-strip),
       input_placeholder: 'Алматыдағы бизнес бойынша сұрақ қойыңыз...',
       send: 'Жіберу',
       thinking: 'Жауап дайындалуда...',
+      retry_btn: 'Қайта жіберу',
       key_saved_msg: 'Кілт қосылды. Жауаптарды Gemini 3.5 Flash Lite береді.',
       key_removed_msg: 'Кілт өшірілді. Жергілікті талдау режимі қосылды.',
       api_error_prefix: 'Сервер қолжетімсіз, жергілікті есеп көрсетілді: '
@@ -72814,6 +73017,7 @@ button:not(.oppy-hero-strip),
       input_placeholder: 'Ask about business in Almaty...',
       send: 'Send',
       thinking: 'Generating analysis...',
+      retry_btn: 'Retry request',
       key_saved_msg: 'Key connected. Responses are now powered by Gemini 3.5 Flash Lite.',
       key_removed_msg: 'Key disconnected. Switched to local market analytics mode.',
       api_error_prefix: 'Server unavailable, showing local analysis: '
@@ -73230,6 +73434,18 @@ Give clear, structured, actionable advice (analysis, pros, risks, concrete next 
         loadingBubble.removeAttribute('role');
         loadingBubble.removeAttribute('aria-live');
         loadingBubble.textContent = `${s.api_error_prefix}${err.message}\n\n${fallback}`;
+
+        const retryWrap = document.createElement('div');
+        retryWrap.className = 'ai-retry-row';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'ai-retry-btn';
+        retryBtn.textContent = s.retry_btn || 'Retry';
+        retryBtn.addEventListener('click', () => {
+          handleSend(msg);
+        });
+        retryWrap.appendChild(retryBtn);
+        loadingBubble.appendChild(retryWrap);
       } finally {
         setBusyState(false);
         messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -73494,6 +73710,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (siteHeader) {
+    const progressBar = document.getElementById('scroll-progress-bar');
     let lastScrollY = window.scrollY;
     let scrollTicking = false;
     window.addEventListener('scroll', () => {
@@ -73509,23 +73726,45 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (y > 220 && delta > 8) {
           siteHeader.classList.add('is-compact');
         }
+        if (progressBar) {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+          progressBar.style.width = `${pct.toFixed(1)}%`;
+        }
         lastScrollY = y;
         scrollTicking = false;
       });
     }, { passive: true });
   }
 
-  // Ненавязчивое Optimistic UI уведомление
+  // Ненавязчивое Optimistic UI уведомление (с поддержкой действия Undo)
   const uxToastEl = document.getElementById('ux-toast');
   let uxToastTimer = null;
-  function showUxToast(message) {
+  function showUxToast(message, actionLabel = '', onAction = null) {
     if (!uxToastEl || !message) return;
-    uxToastEl.textContent = message;
+    uxToastEl.textContent = '';
+    const span = document.createElement('span');
+    span.textContent = message;
+    uxToastEl.appendChild(span);
+
+    if (actionLabel && typeof onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ux-toast-btn';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        if (uxToastTimer) clearTimeout(uxToastTimer);
+        uxToastEl.classList.remove('is-visible');
+        onAction();
+      });
+      uxToastEl.appendChild(btn);
+    }
+
     uxToastEl.classList.add('is-visible');
     if (uxToastTimer) clearTimeout(uxToastTimer);
     uxToastTimer = setTimeout(() => {
       uxToastEl.classList.remove('is-visible');
-    }, 2800);
+    }, actionLabel ? 4800 : 2800);
   }
 
   // ==========================================================================
@@ -74248,6 +74487,62 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Живая подгрузка объектов с сервера OpenStreetMap со Skeleton-состоянием
+  const btnSyncOsm = document.getElementById('btn-sync-osm');
+  if (btnSyncOsm && window.OpportunityAPI && typeof window.OpportunityAPI.fetchOsmOrganizations === 'function') {
+    let isSyncingOsm = false;
+    btnSyncOsm.addEventListener('click', async () => {
+      if (isSyncingOsm) return;
+      isSyncingOsm = true;
+      btnSyncOsm.disabled = true;
+      btnSyncOsm.setAttribute('aria-busy', 'true');
+
+      if (liveDataLabel) {
+        liveDataLabel.classList.add('is-loading-skeleton');
+        liveDataLabel.textContent = t('osm_syncing');
+      }
+
+      try {
+        let bbox = GeoData.ALMATY_BBOX;
+        if (currentDistrictKey !== 'all' && GeoData.DISTRICTS[currentDistrictKey]) {
+          const center = GeoData.DISTRICTS[currentDistrictKey].center;
+          bbox = {
+            minLat: Number((center[0] - 0.035).toFixed(4)),
+            maxLat: Number((center[0] + 0.035).toFixed(4)),
+            minLng: Number((center[1] - 0.045).toFixed(4)),
+            maxLng: Number((center[1] + 0.045).toFixed(4))
+          };
+        }
+        const targetCat = currentCategory === 'all' ? 'food' : currentCategory;
+        const res = await window.OpportunityAPI.fetchOsmOrganizations(bbox, targetCat, 7500);
+        if (res && res.success && Array.isArray(res.data)) {
+          const beforeCount = activePlaces.length;
+          const validOsm = res.data.filter(p =>
+            Analytics.validateCoordinates(p.latitude, p.longitude, GeoData.ALMATY_BBOX).valid
+          );
+          const merged = Analytics.deduplicatePlaces([...activePlaces, ...validOsm], 35);
+          activePlaces = merged.places;
+          indexAllPlaces();
+          renderMarkers();
+          runScoringCalculation();
+          const added = Math.max(0, activePlaces.length - beforeCount);
+          const msgFn = t('osm_synced_added');
+          showUxToast(added > 0 && typeof msgFn === 'function' ? msgFn(added) : t('osm_synced_uptodate'));
+        } else {
+          showUxToast(res?.error || t('osm_synced_uptodate'));
+        }
+      } finally {
+        isSyncingOsm = false;
+        btnSyncOsm.disabled = false;
+        btnSyncOsm.setAttribute('aria-busy', 'false');
+        if (liveDataLabel) {
+          liveDataLabel.classList.remove('is-loading-skeleton');
+        }
+        updateToolbarStatus(getDistrictPlaces(currentDistrictKey, currentCategory).length);
+      }
+    });
+  }
+
   const modalAdd = document.getElementById('modal-add-place');
   const btnOpenAdd = document.getElementById('btn-open-add-modal');
   const btnCloseAdd = document.getElementById('btn-close-add-modal');
@@ -74259,8 +74554,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let isPickingOnMap = false;
 
+  const addPlaceErrorEl = document.getElementById('add-place-error');
+  function showAddPlaceError(msg) {
+    if (!addPlaceErrorEl) return;
+    if (msg) {
+      addPlaceErrorEl.textContent = msg;
+      addPlaceErrorEl.style.display = 'block';
+    } else {
+      addPlaceErrorEl.textContent = '';
+      addPlaceErrorEl.style.display = 'none';
+    }
+  }
+
   if (btnOpenAdd) {
     btnOpenAdd.addEventListener('click', () => {
+      showAddPlaceError('');
       if (modalAdd) {
         modalAdd.style.display = 'flex';
         document.getElementById('new-place-name')?.focus();
@@ -74332,23 +74640,53 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (formAddPlace) {
-    formAddPlace.addEventListener('submit', (e) => {
+    formAddPlace.addEventListener('submit', async (e) => {
       e.preventDefault();
+      showAddPlaceError('');
       const name = (document.getElementById('new-place-name')?.value || '').trim().slice(0, 120);
       const rawCategory = document.getElementById('new-place-category')?.value || 'food';
       const category = ALLOWED_PLACE_CATEGORIES.has(rawCategory) ? rawCategory : 'food';
-      const address = (document.getElementById('new-place-address')?.value || '').trim().slice(0, 180) || 'г. Алматы';
-      const lat = parseFloat(inputLat?.value);
-      const lng = parseFloat(inputLng?.value);
+      const addressInputVal = (document.getElementById('new-place-address')?.value || '').trim().slice(0, 180);
+      const address = addressInputVal || 'г. Алматы';
+      let lat = parseFloat(inputLat?.value);
+      let lng = parseFloat(inputLng?.value);
 
-      if (!name || isNaN(lat) || isNaN(lng)) {
-        alert(t('alert_fill'));
+      if (!name) {
+        showAddPlaceError(t('alert_fill'));
+        document.getElementById('new-place-name')?.focus();
+        return;
+      }
+
+      // Если координаты не указаны, но введён адрес — автоматически геокодируем со skeleton-состоянием
+      if ((isNaN(lat) || isNaN(lng)) && addressInputVal && window.OpportunityAPI && typeof window.OpportunityAPI.geocodeAddress === 'function') {
+        const submitBtn = formAddPlace.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        if (inputLat) inputLat.classList.add('input-skeleton');
+        if (inputLng) inputLng.classList.add('input-skeleton');
+        try {
+          const geo = await window.OpportunityAPI.geocodeAddress(addressInputVal, 5000);
+          if (geo && geo.found) {
+            lat = Number(geo.latitude.toFixed(5));
+            lng = Number(geo.longitude.toFixed(5));
+            if (inputLat) inputLat.value = lat;
+            if (inputLng) inputLng.value = lng;
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (inputLat) inputLat.classList.remove('input-skeleton');
+          if (inputLng) inputLng.classList.remove('input-skeleton');
+        }
+      }
+
+      if (isNaN(lat) || isNaN(lng)) {
+        showAddPlaceError(t('alert_fill'));
+        inputLat?.focus();
         return;
       }
 
       const val = Analytics.validateCoordinates(lat, lng, GeoData.ALMATY_BBOX);
       if (!val.valid) {
-        alert(t('alert_bbox') + val.reason);
+        showAddPlaceError(t('alert_bbox') + val.reason);
         return;
       }
 
@@ -74386,6 +74724,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.removeOpportunityPlace = function (id) {
+    const removed = activePlaces.find(p => p.id === id && p.source_id === 'user_custom');
     activePlaces = activePlaces.filter(p => p.id !== id);
     try {
       const stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_CUSTOM_KEY) || '[]');
@@ -74394,6 +74733,16 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
     renderMarkers();
     runScoringCalculation();
+
+    // Optimistic UI с мгновенным откатом (Undo)
+    if (removed) {
+      showUxToast(t('place_removed'), t('undo_action'), () => {
+        activePlaces.push(removed);
+        saveStoredCustomPlaces(removed);
+        renderMarkers();
+        runScoringCalculation();
+      });
+    }
   };
 
   // ==========================================================================
@@ -74523,8 +74872,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 9. Сценарий «Попробовать за 60 секунд» (Try Demo Presets)
   // ==========================================================================
-  document.querySelectorAll('.demo-preset-btn').forEach(btn => {
+  const presetBtns = document.querySelectorAll('.demo-preset-btn');
+  presetBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
       const d = btn.getAttribute('data-demo-district');
       const c = btn.getAttribute('data-demo-category');
       const b = btn.getAttribute('data-demo-budget');
